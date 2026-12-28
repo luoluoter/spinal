@@ -1,0 +1,6 @@
+idf_component_register(SRCS "main.c" "linked.S" EMBED_FILES "sample.elf" PRIV_REQUIRES espressif__elf_loader)
+target_compile_options(${COMPONENT_LIB} PRIVATE "-Wa,-I${CMAKE_CURRENT_SOURCE_DIR}")
+set_source_files_properties(linked.S PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/linked.bin")
+if(INK_COMPANION)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE INK_COMPANION=1)
+endif()

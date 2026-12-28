@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>电子书 · Body</title>
+  <link rel="stylesheet" href="/reader/reader.css">
+  <script type="module" src="/reader/reader.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <span class="app-name">电子书</span>
+    <label class="file-picker">打开 TXT<input id="file" type="file" accept=".txt,text/plain"></label>
+  </header>
+  <main class="reading-room" aria-labelledby="book-title">
+    <section class="book-heading">
+      <h1 id="book-title"></h1>
+      <p id="page-count"></p>
+    </section>
+    <div class="layout-tools">
+      <select id="font-size" aria-label="字号" disabled>
+        <option value="20">小字 · 20</option>
+        <option value="24">中字 · 24</option>
+        <option value="27" selected>标准字 · 27</option>
+        <option value="32">大字 · 32</option>
+      </select>
+      <select id="orientation" aria-label="屏幕方向" disabled>
+        <option value="landscape">横屏 · 0°</option>
+        <option value="portrait">竖屏 · 90°</option>
+        <option value="landscape-inverted">横屏 · 180°</option>
+        <option value="portrait-inverted">竖屏 · 270°</option>
+      </select>
+      <span id="rotation-hint" hidden></span>
+    </div>
+    <div class="paper" id="paper">
+      <img id="page-image" width="800" height="480" alt="当前电子书书页">
+    </div>
+    <section class="controls" aria-label="阅读与上屏">
+      <nav aria-label="翻页">
+        <button id="previous" type="button" disabled>← 上一页</button>
+        <button id="next" type="button" disabled>下一页 →</button>
+      </nav>
+      <div class="display">
+        <select id="screens" aria-label="墨水屏" disabled>
+          <option value="">查找 EE05</option>
+        </select>
+        <button id="send" type="button" disabled>上屏</button>
+        <button id="clear-ghosting" type="button" aria-describedby="reset-hint" disabled>清残影</button>
+        <label class="follow"><input id="follow" type="checkbox" checked> 翻页同步</label>
+      </div>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p id="reset-hint">EE05 0.5.7+ 可短按中键 B2 清残影，长按进入菜单。</p>
+  </main>
+</body>
+</html>

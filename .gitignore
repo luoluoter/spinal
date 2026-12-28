@@ -1,0 +1,46 @@
+*.bmp
+.DS_Store
+build/
+sdkconfig
+sdkconfig.local
+__pycache__/
+*.py[cod]
+temp/
+*.o
+# ESP-IDF 组件管理器缓存(可复现靠 dependencies.lock,不靠缓存)
+managed_components/
+
+# Python package build metadata
+*.egg-info/
+
+# Local editor and plugin state
+.video_agent/
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Private deployment profiles, including copies under a local settings root.
+**/hippocampus/
+*.key
+*.pem
+*.p12
+*.pfx
+*.keystore
+*.jks
+/result.json
+/.codegraph/
+/PROJECTS/
+
+# Personal app sources and local import backups belong in the user's profile.
+**/app-projects/
+**/app-project-archives/
+
+# Full local archives and recovered profiles must never enter the source tree.
+*.spinalvault
+**/profile-backups/
+**/restored-profiles/
+**/releases/private-release-index.json

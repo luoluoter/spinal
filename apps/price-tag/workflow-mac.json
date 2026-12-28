@@ -1,0 +1,19 @@
+{
+  "name": "用 Mac 相机查价并播报",
+  "purpose": "用 Mac 本机设备识别更换后的商品，按本次价目表查价并播报",
+  "inputs": {
+    "previous-product": "更换前的商品名称",
+    "price-list": "本次允许使用的商品和价格"
+  },
+  "slots": {
+    "camera": {"capability": "camera.capture@1"},
+    "tts": {"capability": "speech.synthesize@1"},
+    "speaker": {"capability": "audio.play@1"}
+  },
+  "steps": [
+    {
+      "action": "用确认的 Mac 相机取一张新图，对照原商品和价目表。调用 match_price_list 核对本轮唯一价格，只在返回 matched 后合成和播放提醒。",
+      "verify": "取得新图，商品与单一价目表项匹配，扬声器返回播放回执。"
+    }
+  ]
+}

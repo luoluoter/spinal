@@ -1,0 +1,2438 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>脊髓 · 神经链路</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui,-apple-system,sans-serif;background:#09151b;color:#edf2e9;--signal:#a7e8ba;--dim:#a2b4b3}
+*{box-sizing:border-box}
+body{max-width:94rem;margin:auto;padding:clamp(1rem,3.5vw,3.25rem)}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+header h1{margin-inline-end:auto}
+h1{margin:0;font-size:clamp(1.7rem,4vw,3.3rem);letter-spacing:.04em;font-weight:620}
+button{font:inherit;font-weight:650;border:1px solid #bae8bd;border-radius:2rem;padding:.65rem 1.15rem;background:var(--signal);color:#0f2823;cursor:pointer;white-space:nowrap}
+button:hover{background:#c5f4ce}button:disabled{opacity:.65;cursor:wait}
+#status{margin:.55rem 0 1.4rem;color:var(--dim);min-height:1.4em}
+#viewport{overflow:auto;border-block:1px solid #263b41;background:radial-gradient(ellipse at 42% 50%,#15332f 0%,#0d2127 37%,#0b181e 77%)}
+svg{display:block;width:100%;height:auto}
+@media(max-width:680px){#map{min-width:680px}}
+.legend{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:.85rem;color:var(--dim);font-size:.83rem;margin:1rem 0}
+.topology-card{min-width:0;border:1px solid #355351;border-radius:20px;background:linear-gradient(150deg,#16332e,#101f26 64%);box-shadow:inset 0 1px #a4dfc318}
+.legend-group{display:grid;align-content:start;gap:.7rem;padding:.9rem 1rem}
+.legend-group h2{margin:0;color:#e2efe6;font-size:.86rem;font-weight:650;letter-spacing:.04em}
+.legend-items{display:flex;flex-wrap:wrap;gap:.42rem .55rem}
+.legend span{display:inline-flex;align-items:center;white-space:nowrap;border:1px solid #668e8238;border-radius:10px;background:#0d1c2294;padding:.34rem .52rem}
+.legend svg{display:inline-block;width:28px;height:12px;flex:none;margin-right:.42rem}
+#detail .route-details section.topology-card{padding:.85rem 1rem;border-inline-start:1px solid #355351;background:linear-gradient(150deg,#16332e,#101f26 64%)}
+#unbound.topology-card{padding:.75rem 1rem;margin:.75rem 0}
+@media(max-width:680px){.legend{grid-template-columns:1fr}}
+.activity-demo{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;padding:.75rem 0 1rem}
+.activity-demo[hidden]{display:none}
+.activity-demo strong{color:#f1e3b2}
+.activity-controls{display:flex;flex-wrap:wrap;gap:.35rem}
+.activity-controls button{padding:.32rem .68rem;border:1px solid #3b5557;background:#142429;color:#cad9d3;font-size:.82rem}
+.activity-controls button[aria-pressed="true"]{border-color:#d9bf73;background:#382f20;color:#ffedb8}
+.activity-demo output{color:var(--dim);font-size:.82rem}
+.activity-base,.activity-flow{fill:none;pointer-events:none;stroke-linecap:round}
+.activity-base{stroke:#efc973;stroke-width:3;opacity:.75;filter:drop-shadow(0 0 4px #eabf6666)}
+.activity-layer[data-mode="waiting"] .activity-base{stroke:#af9d71;stroke-width:2;stroke-dasharray:4 6;opacity:.6}
+.activity-flow{stroke:#fff1bf;stroke-width:4;stroke-dasharray:.18 .82;animation:flow 1.4s linear infinite;animation-delay:var(--offset,0ms)}
+@keyframes flow{from{stroke-dashoffset:0}to{stroke-dashoffset:var(--end,-1)}}
+@media(prefers-reduced-motion:reduce){.activity-flow{animation:none}}
+#unbound{color:var(--dim);font-size:.85rem;margin:.15rem 0 .8rem}
+#unbound summary{cursor:pointer;color:#adc6bf}
+#unbound ul{margin:.45rem 0;padding-inline-start:1.3rem}
+#detail{min-height:1.5em;color:var(--dim);overflow-wrap:anywhere}
+.fiber{fill:none;stroke:var(--link,#86a5a6);stroke-width:2;stroke-linecap:round;opacity:.7}
+.fiber.parasitic{stroke-width:2.8;filter:drop-shadow(0 0 3px #c9a7f083)}
+.parasitic-badge circle{fill:#20192c;stroke:#c9a7f0;stroke-width:1.5}
+.parasitic-badge path{fill:none;stroke:#ebd9ff;stroke-width:1.2;stroke-linecap:round}
+.fiber.active{opacity:1}.fiber.trunk{stroke-width:2.35}
+.fiber.wifi{--link:#72dec2;stroke-dasharray:2 6}
+.fiber.ble{--link:#bcabf9;stroke-dasharray:9 4 1 4}
+.fiber.usb{--link:#8ebcf5;stroke-width:3}
+.fiber.lan{--link:#e3bc7f;stroke-dasharray:11 4}
+.fiber.local{--link:#557876;stroke-width:1.5}
+.fiber.offline{opacity:.36}.fiber.usb.offline{--link:#8b969e}.fiber.secondary{opacity:.34}.fiber.secondary.offline{opacity:.20}
+.fiber:hover,.fiber.selected{opacity:1}
+.fiber-hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer;outline:none}
+.fiber-hit:hover + .fiber,.fiber-hit:focus-visible + .fiber{opacity:1;filter:drop-shadow(0 0 3px currentColor)}
+#detail .route-details{display:grid;gap:.65rem;margin:1rem 0}
+#detail .route-details section{padding:.6rem .8rem;border-inline-start:2px solid #729991;background:#12262b}
+#detail .route-details strong{color:#e9f4ec}
+#detail dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.18rem 1rem;margin:.4rem 0 0}
+#detail dd{margin:0}
+.legend .fiber{opacity:1}
+.legend .fiber.pending{opacity:.65}
+.legend .fiber.offline{opacity:.36}
+.body-boundary{fill:#142b30;fill-opacity:.42;stroke:#385858;stroke-width:1}
+.body-label{fill:#a5c4ba;font-size:11px;letter-spacing:.08em}
+.pulse{pointer-events:none;fill:none;stroke:#ccffd7;stroke-width:3;stroke-linecap:round;stroke-dasharray:.13 1;stroke-dashoffset:.13;opacity:0;animation:travel .75s var(--delay) ease-out both}
+@keyframes travel{12%{opacity:1}80%{opacity:1}100%{stroke-dashoffset:-1;opacity:0}}
+.node{cursor:pointer;outline:none;animation:appear .45s var(--delay,0ms) both}
+.node .name{fill:#e8f0e8;font-size:15px;font-weight:600}.node .subtitle{fill:#a3bab6;font-size:11px}
+.node .membrane{fill:#142c2c;stroke:#668681;stroke-width:1.35}
+.node .nucleus{fill:#849c99}
+.organ-icon{fill:none;stroke:#b5c9c2;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.node.active .organ-icon{stroke:#baf3cf}
+.node.offline .organ-icon{stroke:#c5aa92}
+.node:hover .organ-icon,.node:focus .organ-icon,.node.selected .organ-icon{stroke:#fff}
+.node.active .membrane{stroke:#a7e8ba}.node.active .nucleus{fill:#a7e8ba}
+.node.offline .membrane{stroke:#a8917a;stroke-dasharray:2 3}.node.offline .nucleus{fill:#a8917a}
+.node.running-app .membrane,.node.processing .membrane{stroke:#fff1a4;stroke-width:3;filter:drop-shadow(0 0 9px #ffcd5e)}
+.node:focus .membrane,.node:hover .membrane,.node.selected .membrane{stroke:white;stroke-width:2.5}
+.node.core .name{font-size:23px;letter-spacing:.12em}
+.node.core .membrane{fill:#1b3d33;stroke-width:2}
+.node.memory .membrane{fill:#2a2946;stroke:#c6b3ff;stroke-width:2}
+.node.memory .name{fill:#d9caff}
+.node.memory .organ-icon{stroke:#d9caff}
+.node.memory .orbit{stroke:#c6b3ff88;stroke-dasharray:2 5;fill:none}
+.scanning .node.core .membrane{animation:breathe 1.1s ease-in-out infinite alternate}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes breathe{to{filter:drop-shadow(0 0 16px #90ffc4);stroke:#e5ffeb}}
+@media(prefers-reduced-motion:reduce){.node,.pulse,.scanning .node.core .membrane{animation:none}}
+.app-orbit .halo,.app-orbit .tether{pointer-events:none}
+.app-orbit .tether{fill:none;stroke:#659485;stroke-width:1.2;stroke-dasharray:3 5}
+.app-orbit .tether.live{stroke:#f3ce79;stroke-width:1.8;stroke-dasharray:none}
+.app-orbit .halo{fill:none;stroke:#81b9a1;stroke-width:1;stroke-dasharray:2 5}
+.app-satellite{animation:appear .3s var(--arrival) ease-out both}
+.app-satellite .shell{fill:#11272c;stroke:#527a72;stroke-width:1}
+.app-satellite .glyph{fill:none;stroke:#a0cbba;stroke-width:1.15;stroke-linejoin:round}
+.app-satellite text{fill:#d8e9e1;font-size:12px;font-weight:600}
+.app-satellite .release{fill:#91aea5;font-size:10px;font-weight:400}
+.app-satellite.live .shell{fill:#302b1d;stroke:#f3ce79;filter:drop-shadow(0 0 5px #f3ce7955)}
+.app-satellite.live .glyph,.app-satellite.live .beacon{fill:#f3ce79;stroke:#ffedb4}
+.app-satellite.live text{fill:#fff0bf}
+.app-satellite[role="button"]{cursor:pointer;outline:none}
+.app-satellite[role="button"]:is(:hover,:focus-visible) .shell{stroke:#fff;stroke-width:2}
+#preview-app{margin:0;position:fixed;padding:1rem;max-width:min(23rem,calc(100vw - 1rem));border:1px solid #688c80;border-radius:1rem;background:#10272c;color:#edf2e9;box-shadow:0 12px 40px #0009}
+#preview-app:not(:popover-open){display:none}
+@media(prefers-reduced-motion:reduce){.app-satellite{animation:none}}
+#app-library,#library-confirm,#board-app-control{position:fixed;inset:auto;margin:0;padding:.85rem;
+  border:1px solid #577d73;border-radius:1rem;background:#10272c;color:#edf2e9;box-shadow:0 12px 36px #0008}
+#app-library{width:min(32rem,calc(100vw - 1.2rem));max-height:min(65vh,32rem);overflow:auto}
+#app-library:not(:popover-open),#library-confirm:not(:popover-open),#board-app-control:not(:popover-open){display:none}
+#app-library[data-carrying] > :not(#library-message){position:absolute;opacity:0;pointer-events:none;inset:auto}
+#app-library[data-carrying]{width:max-content;max-width:calc(100vw - 1.2rem);padding:.4rem .8rem;pointer-events:none}
+#app-library[data-carrying] #library-message{margin:0}
+#library-close{margin-left:auto}
+.warehouse-tether{fill:none;stroke:#a79263;stroke-dasharray:4 5;stroke-width:1.7}
+.node.warehouse .membrane{fill:#292719;stroke:#e5c579;stroke-width:2}
+.node.warehouse .organ-icon,.node.warehouse .name{stroke:#f4d792}
+.node.warehouse .name{stroke:none;fill:#f4d792}
+.node .fit-note{fill:#f6d890;font-size:11px;paint-order:stroke;stroke:#0d2127;stroke-width:3}
+.node.rejected .fit-note{fill:#d2aaa1}
+.deploy-track{fill:none;stroke:#e8c372;stroke-width:3;pointer-events:none}
+.deploy-track.activity-flow{stroke:#ffedac}
+#library-trust,#library-releases,#library-workflows{margin-top:.7rem;color:#afc8be;font-size:.85rem}
+.library-item-list{list-style:none;padding:0}
+.library-item-list li{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.45rem 0}
+.library-item-list span{overflow-wrap:anywhere}
+.workflow-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem}
+#workflow-history{max-width:min(36rem,90vw);border:1px solid #6b9683;border-radius:1rem;background:#12272b;color:#edf2e9;max-height:80vh;overflow:auto}
+#workflow-history::backdrop{background:#071314b8}
+#workflow-history li{margin:.6rem 0;overflow-wrap:anywhere}
+#board-app-control p{margin:.2rem 0 .8rem;overflow-wrap:anywhere}
+.library-header{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.library-header button{padding:.38rem .67rem;font-size:.82rem;background:#163035;border-color:#496d68;color:#e0efe7}
+.library-header button:disabled{cursor:default;opacity:.46}
+.library-header h2{font-size:1rem;margin:0;font-weight:650}
+.library-header input{border:1px solid #47605f;background:#12272b;color:#edf2e9;border-radius:.55rem;padding:.48rem .7rem;font:inherit;min-width:12rem;max-width:100%}
+#library-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin-top:.8rem}
+.app-card{--tile:145 230 183;display:grid;grid-template-rows:minmax(76px,1fr) auto auto;gap:.25rem;
+  min-width:0;white-space:normal;text-align:left;color:#eff5ee;background:#0d1d24;
+  border:1px solid rgb(var(--tile)/.28);border-radius:.8rem;padding:.48rem .52rem .65rem;
+  cursor:grab;transition:transform .17s,border-color .17s,box-shadow .17s}
+.app-card[data-art="camera_preview"]{--tile:113 207 247}
+.app-card[data-art="calendar"]{--tile:237 199 121}
+.app-card[data-art="pointer"]{--tile:185 161 246}
+.app-card[data-art="draft"]{--tile:161 171 181;cursor:default}
+.app-card:is(:hover,:focus-visible,[aria-pressed="true"]){border-color:rgb(var(--tile)/.85);
+  box-shadow:0 0 18px rgb(var(--tile)/.18);transform:translateY(-2px);background:#142831}
+.app-card .tile-icon{display:grid;place-items:center;color:rgb(var(--tile));font:620 2.65rem/1 system-ui,sans-serif;
+  border-radius:.46rem;background:radial-gradient(ellipse at 50% 65%,rgb(var(--tile)/.22),transparent 70%),
+  repeating-linear-gradient(0deg,transparent 0 9px,rgb(var(--tile)/.1) 9px 10px),#0b1822;
+  text-shadow:0 0 18px rgb(var(--tile)/.8)}
+.app-card .tile-name{overflow-wrap:anywhere;font-size:.85rem;margin-top:.2rem}
+.app-card small{color:rgb(var(--tile));font-size:.68rem;font-weight:520}
+#library-publisher-flow{margin:.65rem 0;padding:.65rem .75rem;border:1px solid #655638;border-radius:.65rem;background:#28271f}
+#library-publisher-flow p{margin:.25rem 0 .6rem;font-size:.84rem}
+#library-publisher-flow code{display:block;font-size:.72rem;overflow-wrap:anywhere;margin:.35rem 0;color:#f6d890}
+#library-publisher-flow button{margin:.2rem .2rem .15rem 0;padding:.4rem .7rem;font-size:.82rem}
+@media(max-width:420px){#library-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.app-card{transition:none}}
+#library-message{font-size:.82rem;color:#a8bdb6;margin:.5rem 0 0;min-height:1.3em}
+.node.drop-target .membrane{stroke:#f7d388;stroke-width:3;filter:drop-shadow(0 0 7px #f7d38899)}
+.node.drop-target.drag-over .membrane{fill:#604b28;stroke:#fff3c2}
+#library-confirm{color:#edf2e9;background:#12272b;border:1px solid #6b9683;border-radius:1rem;padding:1.2rem;max-width:min(28rem,90vw)}
+.node.deploying .membrane{animation:breathe .7s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.node.deploying .membrane{animation:none}}
+#library-confirm h2{font-size:1.13rem;margin:0 0 .6rem}
+#library-confirm menu{display:flex;justify-content:flex-end;gap:.55rem;margin:1rem 0 0;padding:0}
+#library-cancel{background:#193538;color:#dcebe1}
+#restore-usb,#first-install,#profile-dialog{color:#edf2e9;background:#12272b;border:1px solid #6b9683;border-radius:1rem;padding:1.2rem;max-width:min(30rem,90vw)}
+#restore-usb::backdrop,#first-install::backdrop,#profile-dialog::backdrop{background:#071314b8}
+#restore-usb menu,#first-install menu,#profile-dialog menu,.restore-choice{display:flex;flex-wrap:wrap;gap:.55rem;padding:0;margin:.65rem 0}
+#profile-dialog output{display:block;overflow-wrap:anywhere}
+.restore-choice select{background:#12272b;color:#e8f0e8;max-width:100%;padding:.35rem;border:1px solid #668681;border-radius:.35rem}
+</style>
+<header><h1>神经链路</h1><button id="scan" type="button">扫描链路</button><button id="profile-open" type="button">备份与迁移</button></header>
+<p id="status" role="status">扫描脊髓、神经节与已接入的器官。</p>
+<section class="activity-demo" id="activity-demo" aria-label="应用链路演示" hidden>
+  <strong>图传 App · 演示</strong>
+  <div class="activity-controls" role="group" aria-label="模拟应用状态">
+    <button type="button" data-mode="running" aria-pressed="true">运行中</button>
+    <button type="button" data-mode="waiting" aria-pressed="false">等待画面</button>
+    <button type="button" data-mode="stopped" aria-pressed="false">已退出</button>
+  </div>
+  <output id="activity-status" aria-live="polite"></output>
+</section>
+<section class="activity-demo" id="preview-app" aria-label="图传 App 管理" role="dialog" popover>
+  <strong>图传 App</strong>
+  <div class="activity-controls">
+    <button type="button" data-preview-action="start" aria-pressed="false" disabled>普通图传</button>
+    <button type="button" data-preview-action="detect" aria-pressed="false" hidden disabled>对象检测</button>
+    <button type="button" data-preview-action="stop" disabled>停止图传</button>
+  </div>
+  <output id="preview-status" aria-live="polite">正在读取状态…</output>
+</section>
+<section id="app-library" aria-label="应用仓" popover="manual">
+  <div class="library-header">
+    <h2>应用仓</h2>
+    <button type="button" id="library-close" aria-label="收起应用仓">✕</button>
+    <input id="library-search" type="search" placeholder="搜索 App" aria-label="搜索 App">
+    <button type="button" id="library-import">导入 App</button>
+    <button type="button" id="library-export" disabled>导出所选</button>
+    <input id="library-file" type="file" accept=".spinalapp,.elf,application/json" hidden>
+  </div>
+  <div id="library-list"></div>
+  <details id="library-releases">
+    <summary>浏览发布源</summary>
+    <div class="library-header">
+      <label>来源 <select id="library-release-source" disabled></select></label>
+      <button id="library-release-refresh" type="button" disabled>刷新发布目录</button>
+    </div>
+    <output id="library-release-status" role="status"></output>
+    <ul id="library-release-list" class="library-item-list"></ul>
+  </details>
+  <details id="library-workflows">
+    <summary>我的流程</summary>
+    <output id="library-workflow-status" role="status"></output>
+    <ul id="library-workflow-list" class="library-item-list"></ul>
+  </details>
+  <details id="library-trust">
+    <summary>已允许的第三方来源</summary>
+    <p>选中器官可撤销它已允许的来源。该来源的 App 会停止运行。</p>
+    <div class="library-header">
+      <select id="library-trust-target" aria-label="选择授权器官"></select>
+      <button type="button" data-trust-action="revoke">申请撤销</button>
+      <button type="button" id="library-trust-import">上传撤销确认</button>
+      <input id="library-trust-file" type="file" accept=".spinaltrust,application/json" hidden>
+    </div>
+  </details>
+  <p id="library-message" aria-live="polite"></p>
+</section>
+<section id="library-confirm" popover="manual" role="dialog" aria-labelledby="library-confirm-title">
+  <h2 id="library-confirm-title">安装板载 App</h2>
+  <p id="library-impact" role="status"></p>
+  <div id="library-publisher-flow" hidden>
+    <p></p>
+    <details><summary>查看来源指纹</summary><code></code></details>
+    <button type="button" id="library-authorize">1. 下载确认单</button>
+    <button type="button" id="library-owner-reply">2. 上传已签名的确认单</button>
+    <input id="library-owner-file" type="file" accept=".spinaltrust,application/json" hidden>
+  </div>
+  <menu>
+    <button type="button" id="library-cancel">取消</button>
+    <button type="button" id="library-install">确认安装</button>
+  </menu>
+</section>
+<section id="board-app-control" popover aria-label="器官 App 操作">
+  <p role="status"></p>
+  <button type="button"></button>
+</section>
+<div id="viewport"><svg id="map" viewBox="0 0 1200 580" aria-label="神经链路拓扑"></svg></div>
+<section class="legend" aria-label="拓扑图例">
+  <section class="legend-group topology-card" aria-labelledby="connection-legend-title">
+    <h2 id="connection-legend-title">连接方式</h2>
+    <div class="legend-items">
+    <span><svg aria-hidden="true"><path class="fiber wifi" d="M1 7H28"/></svg>Wi‑Fi</span>
+    <span><svg aria-hidden="true"><path class="fiber ble" d="M1 7H28"/></svg>BLE</span>
+    <span><svg aria-hidden="true"><path class="fiber usb" d="M1 7H28"/></svg>USB</span>
+    <span><svg aria-hidden="true"><path class="fiber lan" d="M1 7H28"/></svg>有线 LAN</span>
+    <span><svg aria-hidden="true"><path class="fiber" d="M1 7H28"/></svg>媒介未知</span>
+    </div>
+  </section>
+  <section class="legend-group topology-card" aria-labelledby="state-legend-title">
+    <h2 id="state-legend-title">链路状态</h2>
+    <div class="legend-items">
+    <span><svg aria-hidden="true"><path class="fiber active" d="M1 7H28"/></svg>已核验 / 可达</span>
+    <span><svg aria-hidden="true"><path class="fiber pending" d="M1 7H28"/></svg>已检测</span>
+    <span><svg aria-hidden="true"><path class="fiber active parasitic" d="M1 7H28"/></svg>寄生适配</span>
+    </div>
+  </section>
+</section>
+<details id="unbound" class="topology-card" hidden><summary>设备接入</summary><ul></ul></details>
+<p id="setup-notice" role="status" hidden></p>
+<ul id="first-install-progress" aria-label="设备安装进度" hidden></ul>
+<dialog id="profile-dialog" aria-labelledby="profile-title">
+  <h2 id="profile-title">备份与迁移</h2>
+  <p>此处下载的迁移包包含器官登记、可迁移的应用包、流程和待重接计划。个人源码、长期记忆、凭据和照片留在本机。请私下保存迁移包，换机前点海马体查看加密备份指引。</p>
+  <menu>
+    <button id="profile-backup" type="button">下载备份</button>
+    <button id="profile-upload" type="button">选择备份并预览</button>
+    <input type="file" id="profile-file" accept=".json,application/json" hidden>
+  </menu>
+  <output id="profile-status" role="status"></output>
+  <button id="profile-next" type="button" hidden>复制继续迁移的请求</button>
+  <section id="profile-reconnect" hidden>
+    <h3>接回相机和价签</h3>
+    <p>已在本机配置可信网关后，勾选要接回的设备。</p>
+    <div id="profile-reconnect-devices"></div>
+    <menu><button id="profile-reconnect-apply" type="button" disabled>确认接回所选设备</button></menu>
+    <output id="profile-reconnect-status" role="status"></output>
+  </section>
+  <details id="runtime-updates">
+    <summary>脊髓更新</summary>
+    <menu>
+      <button id="runtime-update-check" type="button">检查更新</button>
+      <button id="runtime-update-prepare" type="button" hidden>下载并预检</button>
+    </menu>
+    <output id="runtime-update-status" role="status"></output>
+  </details>
+  <menu>
+    <button id="profile-close" type="button">关闭</button>
+    <button id="profile-restore" type="button" hidden>恢复到新配置</button>
+  </menu>
+</dialog>
+<dialog id="workflow-history" aria-labelledby="workflow-history-title">
+  <h2 id="workflow-history-title">本次运行</h2>
+  <output role="status"></output>
+  <ol></ol>
+  <form method="dialog"><button>关闭</button></form>
+</dialog>
+<dialog id="restore-usb" aria-labelledby="restore-usb-title">
+  <form>
+    <h2 id="restore-usb-title">恢复 USB 绑定</h2>
+    <p class="restore-summary"></p>
+    <p>确认后会移除这台设备的临时发现 ID，之后可用原器官 ID 调用。</p>
+    <output role="status"></output>
+    <menu>
+      <button type="button" class="restore-cancel" autofocus>取消</button>
+      <button type="submit">确认恢复</button>
+    </menu>
+  </form>
+</dialog>
+<dialog id="first-install" aria-labelledby="first-install-title">
+  <form>
+    <h2 id="first-install-title">准备空白板安装包</h2>
+    <p>请查看实物标识，选择板型。安装包核验通过后，再确认要写入的 USB 设备。</p>
+    <label class="restore-choice">板型
+      <select name="board" required>
+        <option value="">请选择</option>
+        <option value="cam">XIAO 相机</option>
+        <option value="lcd147">LCD147 小屏</option>
+        <option value="ee05">EE05 墨水屏</option>
+        <option value="hand">XIAO Hand 控制板</option>
+      </select>
+    </label>
+    <p><output role="status"></output></p>
+    <button type="button" class="ask-first-install" hidden>复制给 AI 的求助请求</button>
+    <fieldset id="first-install-write" hidden>
+      <legend>确认写入目标</legend>
+      <p class="first-install-port"></p>
+      <p>让板子进入下载模式。若端口编号变化，请关闭这里，从设备接入列表选择新端口。</p>
+      <label><input name="confirmed" type="checkbox"> 我已核对实物板型和这个 USB 连接</label>
+      <button type="button" class="write-first-install" disabled>安装到空白板</button>
+    </fieldset>
+    <menu>
+      <button type="button" class="close-first-install">关闭</button>
+      <button type="submit">准备安装包</button>
+    </menu>
+  </form>
+</dialog>
+<div id="detail" aria-live="polite"></div>
+<script>
+const button = document.querySelector('#scan')
+const profileDialog = document.querySelector('#profile-dialog')
+const profileFile = document.querySelector('#profile-file')
+const profileOutput = document.querySelector('#profile-status')
+const profileRestore = document.querySelector('#profile-restore')
+const profileNext = document.querySelector('#profile-next')
+const profileControls = ['#profile-backup', '#profile-upload', '#profile-restore']
+let profileBusy = false
+let previewedBackup
+document.querySelector('#profile-open').onclick = () => {
+  profileDialog.showModal()
+  loadProfileReconnect()
+}
+document.querySelector('#profile-close').onclick = () => profileDialog.close()
+document.querySelector('#profile-upload').onclick = () => profileFile.click()
+
+async function runProfileAction(action, body) {
+  if (profileBusy) return
+  profileBusy = true
+  profileNext.hidden = true
+  for (const id of profileControls) document.querySelector(id).disabled = true
+  profileOutput.textContent = {
+    backup:'正在准备备份…', preview:'正在核对备份内容…', restore:'正在恢复到新配置…',
+  }[action]
+  try {
+    const response = await fetch('./profile/' + action, {
+      method:'POST', headers:{'X-Spinal-Profile':'1'}, body,
+    })
+    if (!response.ok) throw new Error((await response.json()).error || '操作失败')
+    if (action === 'backup') {
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(await response.blob())
+      link.download = response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] || 'spinal-profile.json'
+      document.body.append(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000)
+      profileOutput.textContent = '备份已生成，请检查下载列表。'
+    } else {
+      const result = await response.json()
+      if (action === 'preview') {
+        previewedBackup = result.backup_id
+        profileRestore.hidden = false
+        const reconnectCount = (result.gateways ?? 0) + (result.relays ?? 0) + (result.ganglions ?? 0) + (result.sources ?? 0)
+        const reconnectHint = reconnectCount ? `恢复后有 ${reconnectCount} 项连接待重新接入。` : ''
+        const localApps = Object.values(result.local_app_references ?? {})
+        const localAppsHint = localApps.length ? `需从原发布源重新配置的 App：${localApps.join('、')}。` : ''
+        profileOutput.textContent = `可恢复 ${result.organs} 个器官、${result.apps} 个 App、${result.workflows} 个流程。${reconnectHint}${localAppsHint}确认后会写入新配置，当前服务继续运行。`
+      } else {
+        previewedBackup = undefined
+        profileRestore.hidden = true
+        profileOutput.textContent = result.mcp_check === 'verified'
+          ? `已恢复并通过 MCP 读取检查。当前服务仍使用原配置。新设置文件：${result.settings_path}`
+          : `已恢复到新配置，MCP 读取结果需要复核。设置文件：${result.settings_path}`
+        profileNext.textContent = '复制继续迁移的请求'
+        profileNext.hidden = false
+        profileNext.onclick = async () => {
+          const prompt = `我已将脊髓备份恢复到新设置文件 ${JSON.stringify(result.settings_path)}。请用独立端口启动这个配置，核对 MCP 和已有器官，然后带我接回设备。等我确认后再切换日常使用的配置。`
+          try {
+            await navigator.clipboard.writeText(prompt)
+            profileNext.textContent = '已复制，发给你的 AI'
+          } catch {
+            profileOutput.textContent = prompt
+          }
+        }
+      }
+    }
+  } catch (error) {
+    profileOutput.textContent = error.message
+  } finally {
+    profileBusy = false
+    for (const id of profileControls) document.querySelector(id).disabled = false
+  }
+}
+
+document.querySelector('#profile-backup').onclick = () => runProfileAction('backup')
+profileFile.onchange = () => {
+  const [file] = profileFile.files
+  profileFile.value = ''
+  if (!file || profileBusy) return
+  previewedBackup = undefined
+  profileRestore.hidden = true
+  runProfileAction('preview', file)
+}
+profileRestore.onclick = () => {
+  if (previewedBackup) runProfileAction('restore', previewedBackup)
+}
+const reconnectSection = document.querySelector('#profile-reconnect')
+const reconnectDevices = document.querySelector('#profile-reconnect-devices')
+const reconnectButton = document.querySelector('#profile-reconnect-apply')
+const reconnectOutput = document.querySelector('#profile-reconnect-status')
+const reconnectMessages = {
+  registered:'已接回', configuration_required:'需要在这台电脑配置可信网关',
+  saved_endpoint_requires_review:'网关位置已变化，请让 AI 核对',
+  existing_route_requires_review:'已有不同连接，请让 AI 核对',
+  configuration_requires_review:'连接配置需要核对', configuration_changed:'配置刚发生变化，请重试',
+  verification_failed:'未收到网关回执', board_not_online:'网关未确认设备在线',
+}
+async function profileReconnectRequest(action, selection) {
+  const response = await fetch('./profile/' + action, {
+    method:'POST', headers:{'X-Spinal-Profile':'1', 'Content-Type':'application/json'},
+    body:selection ? JSON.stringify(selection) : undefined,
+  })
+  const result = await response.json()
+  if (!response.ok) throw new Error(result.error || '无法接回设备')
+  return result
+}
+
+async function loadProfileReconnect() {
+  if (reconnectButton.dataset.busy) return
+  reconnectSection.hidden = true
+  reconnectDevices.replaceChildren()
+  reconnectOutput.textContent = ''
+  reconnectButton.disabled = true
+  try {
+    const {connections} = await profileReconnectRequest('reconnect-list')
+    const choices = connections.filter(row => row.can_reconnect_gateway)
+    reconnectSection.hidden = !choices.length
+    for (const row of choices) {
+      const label = document.createElement('label')
+      label.className = 'restore-choice'
+      const input = document.createElement('input')
+      input.type = 'checkbox'
+      input.value = row.id
+      input.disabled = row.state === 'reachable'
+      label.append(input, row.label || row.id, row.state === 'reachable' ? '（已在线）' : '')
+      reconnectDevices.append(label)
+    }
+  } catch (error) {
+    reconnectSection.hidden = false
+    reconnectOutput.textContent = error.message
+  }
+}
+
+reconnectDevices.onchange = () => {
+  const selected = reconnectDevices.querySelectorAll('input:checked').length
+  reconnectButton.disabled = selected < 1 || selected > 8
+}
+reconnectButton.onclick = async () => {
+  const inputs = Array.from(reconnectDevices.querySelectorAll('input:not(:disabled)'))
+  const selected = inputs.filter(input => input.checked)
+  reconnectButton.dataset.busy = '1'
+  reconnectButton.disabled = true
+  for (const input of inputs) input.disabled = true
+  reconnectOutput.textContent = '正在核对所选设备…'
+  try {
+    const {devices} = await profileReconnectRequest('reconnect', selected.map(input => input.value))
+    const names = new Map(selected.map(input => [input.value, input.parentElement.textContent]))
+    delete reconnectButton.dataset.busy
+    await loadProfileReconnect()
+    reconnectOutput.textContent = devices.map(row =>
+      `${names.get(row.organ_id)}：${reconnectMessages[row.status] || '需要复核'}`).join('。')
+  } catch (error) {
+    for (const input of inputs) input.disabled = false
+    reconnectOutput.textContent = error.message
+  } finally {
+    delete reconnectButton.dataset.busy
+    reconnectDevices.onchange()
+  }
+}
+
+const updateCheck = document.querySelector('#runtime-update-check')
+const updatePrepare = document.querySelector('#runtime-update-prepare')
+const updateOutput = document.querySelector('#runtime-update-status')
+let updateCandidate
+async function runUpdateAction(action) {
+  updateCheck.disabled = updatePrepare.disabled = true
+  updateOutput.textContent = action === 'check' ? '正在核验更新清单…' : '正在准备候选并核对兼容性…'
+  try {
+    const response = await fetch('./runtime-update/' + action, {
+      method:'POST', headers:{'X-Spinal-Update':'1','Content-Type':'application/json'},
+      body:action === 'prepare' ? JSON.stringify(updateCandidate) : undefined,
+    })
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.error || '更新操作失败')
+    if (action === 'check') {
+      updateCandidate = ['update_available','version_unknown','review_release'].includes(result.status)
+        ? {version:result.candidate_version, expected_sha256:result.candidate_sha256} : undefined
+      updatePrepare.hidden = !updateCandidate
+      updateOutput.textContent = ({
+        source_unavailable:'尚未配置更新源，请联系维护者。',
+        up_to_date:`当前已是 ${result.current_version}。`,
+        update_available:`当前 ${result.current_version}，可准备候选 ${result.candidate_version}。`,
+        older_release:`远端版本 ${result.candidate_version} 早于当前版本。`,
+        release_changed:'同版本的签名内容发生变化，请维护者核对。',
+        version_unknown:`当前版本未标记。可预检签名候选 ${result.candidate_version}。`,
+        review_release:`候选 ${result.candidate_version} 需要复核，可先做兼容性检查。`,
+      })[result.status] || '无法核验更新清单，请稍后重试或联系维护者。'
+      return
+    }
+    const changes = result.comparison || {}
+    const reviewReasons = [
+      changes.missing_tools?.length ? `缺少 ${changes.missing_tools.length} 个原有工具` : '',
+      changes.changed_schemas?.length ? `${changes.changed_schemas.length} 个工具的接口有变化` : '',
+      changes.protocol_changed ? 'MCP 协议版本有变化' : '',
+      changes.inventory_counts_changed || changes.inventory_ids_changed ? '恢复的器官、App 或流程清单有变化' : '',
+    ].filter(Boolean)
+    const reviewDetail = reviewReasons.length ? `（${reviewReasons.join('、')}）` : ''
+    const inventory = result.inventory?.candidate
+    const counts = inventory ? `${inventory.devices} 台设备、${inventory.apps} 个 App、${inventory.workflows} 条流程` : ''
+    const inventoryDetail = counts ? `候选读到 ${counts}。` : ''
+    updateOutput.textContent = ({
+      compatible:`候选 ${result.version} 通过预检。${inventoryDetail}当前服务继续运行，试切需单独确认。`,
+      review:`候选 ${result.version} 需要复核${reviewDetail}。${inventoryDetail}当前服务继续运行。`,
+      preflight_failed:'候选已暂存，但未能完成兼容性检查。请联系维护者复核。',
+    })[result.status] || '未能完成预检。'
+  } catch (error) {
+    updateOutput.textContent = error.message
+  } finally {
+    updateCheck.disabled = updatePrepare.disabled = false
+  }
+}
+updateCheck.onclick = () => {
+  updateCandidate = undefined
+  updatePrepare.hidden = true
+  runUpdateAction('check')
+}
+updatePrepare.onclick = () => {
+  if (updateCandidate) runUpdateAction('prepare')
+}
+const status = document.querySelector('#status')
+const detail = document.querySelector('#detail')
+const map = document.querySelector('#map')
+const namespace = 'http://www.w3.org/2000/svg'
+const root = 'spinal-cord'
+const labels = {ready:'可用', verified:'已核验', reachable:'网关可达', offline:'离线',
+                unavailable:'未响应', configured:'已配置', detected:'已检测', pending:'待验证'}
+const empty = {topology:{hosts:[], links:[], components:[]}, devices:[], capability_organs:[]}
+
+function element(tag, attributes, parent = map) {
+  const node = document.createElementNS(namespace, tag)
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value)
+  parent.append(node)
+  return node
+}
+
+// Icons use a shared 24×24 coordinate space.
+const organIcons = {
+  vision: 'M2 12s3.7-6 10-6 10 6 10 6-3.7 6-10 6-10-6-10-6Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  hearing: 'M5 10a7 7 0 1 1 14 0c0 4-2 5-4 7-1.3 1.3-1.2 4-4 4-2 0-3-1.5-3-3 M9 10a3 3 0 1 1 6 0c0 2-2 2.5-3 4l-.7 1.3',
+  voice: 'M2 12c3-1 5.2-4 8-4l2 1 2-1c2.8 0 5 3 8 4-2.8 2.7-5.8 4.5-10 4.5S4.8 14.7 2 12Z M3 12h18',
+  thinking: 'M12 5C11 1.5 6 2 6 6a4 4 0 0 0-2 6 4 4 0 0 0 2 6c0 4 5 5 6 1 1 4 6 3 6-1a4 4 0 0 0 2-6 4 4 0 0 0-2-6c0-4-5-4.5-6-1Zm0 0v14 M6 6c0 2 1 3 3 3m9-3c0 2-1 3-3 3M6 18c0-2 1-3 3-3m9 3c0-2-1-3-3-3',
+  display: 'M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M8 22h8m-4-4v4 M5 14l4-5 4 4 3-2 3 3',
+  memory: 'M19 7c-1.5-3.5-6.3-4.7-10-2.5-3.8 2.3-4.5 7-2.2 10.5 1.8 2.8 6 3.3 8.5 1.3 1.8-1.5 1.8-4.3.2-5.7-1.4-1.2-3.9-.8-4.5.7-.5 1.2.2 2.6 1.5 2.8m-4 3.2c2.1 3 6.3 4 10 2.5',
+  peripheral: 'M9 3H5v4m10-4h4v4m0 10v4h-4M5 17v4h4 M8 8h8v8H8z',
+}
+
+function iconFor(kind, capabilities = []) {
+  const ids = capabilities.map(capability => capability.id || '')
+  if (['xiao-cam', 'recamera', 'mac-camera', 'sensecap-watcher'].includes(kind) ||
+      ids.some(id => id.startsWith('camera.') || id === 'vision.observe@1')) return 'vision'
+  if (ids.includes('speech.synthesize@1')) return 'voice'
+  if (ids.some(id => /^(speech|vision|image|text|llm)\./.test(id))) return 'thinking'
+  if (kind === 'mac-microphone' || ids.includes('audio.record@1')) return 'hearing'
+  if (kind === 'mac-speaker' || ids.includes('audio.play@1')) return 'voice'
+  if (['lcd147', 'ee05', 'sticky'].includes(kind) || ids.some(id => id.startsWith('display.'))) return 'display'
+  return 'peripheral'
+}
+
+function isUnbound(device) {
+  if (device.serial_history) return false
+  if (device.binding_state) return device.binding_state === 'unbound'
+  // Cached snapshots predate the explicit binding flag.
+  return device.identity?.startsWith('organ:') && !device.hardware_id && !device.usb_identity &&
+    !device.transport && device.path === device.identity.slice('organ:'.length)
+}
+
+function selectUsbBinding(candidate) {
+  const controls = document.createElement('div')
+  controls.className = 'restore-choice'
+  const replacing = candidate.state === 'replace_usb'
+  if (candidate.usb_choices.length === 1) {
+    const restore = document.createElement('button')
+    restore.type = 'button'
+    restore.textContent = `${replacing ? '更换为' : '接回'} ${candidate.usb_choices[0].name}`
+    restore.onclick = () => confirmUsbBinding(candidate, candidate.usb_choices[0])
+    controls.append(restore)
+    return controls
+  }
+  const select = document.createElement('select')
+  select.setAttribute('aria-label', `选择接回 ${candidate.organ_id} 的 USB 设备`)
+  const placeholder = document.createElement('option')
+  placeholder.value = ''
+  placeholder.textContent = '选择已识别的 USB 设备'
+  select.append(placeholder)
+  candidate.usb_choices.forEach((choice, index) => {
+    const option = document.createElement('option')
+    option.value = String(index)
+    option.textContent = `${choice.name} · ${choice.path}`
+    select.append(option)
+  })
+  const restore = document.createElement('button')
+  restore.type = 'button'
+  restore.textContent = replacing ? '更换设备' : '恢复绑定'
+  restore.disabled = true
+  select.addEventListener('change', () => { restore.disabled = select.value === '' })
+  restore.addEventListener('click', () => {
+    const choice = candidate.usb_choices[Number(select.value)]
+    if (select.value !== '' && choice) confirmUsbBinding(candidate, choice)
+  })
+  controls.append(select, restore)
+  return controls
+}
+
+function confirmUsbBinding(candidate, choice) {
+  const dialog = document.querySelector('#restore-usb')
+  const form = dialog.querySelector('form')
+  const submit = form.querySelector('[type=submit]')
+  const cancel = form.querySelector('.restore-cancel')
+  const output = form.querySelector('output')
+  form.querySelector('.restore-summary').textContent = candidate.state === 'replace_usb'
+    ? `确认已拔下旧设备，并将 ${candidate.organ_id} 更换为 ${choice.name}（${choice.path}）？`
+    : `将 ${choice.name}（${choice.path}）接回 ${candidate.organ_id}？`
+  output.textContent = ''
+  cancel.onclick = () => dialog.close()
+  dialog.oncancel = event => { if (submit.disabled) event.preventDefault() }
+  form.onsubmit = async event => {
+    event.preventDefault()
+    if (submit.disabled) return
+    submit.disabled = cancel.disabled = true
+    try {
+      const response = await fetch('./setup/restore-usb', {
+        method:'POST',
+        headers:{'Content-Type':'application/json', 'X-Spinal-Setup':'1'},
+        body:JSON.stringify({organ_id:candidate.organ_id, discovered_id:choice.discovered_id,
+                             usb_identity:choice.usb_identity, previous_usb_identity:candidate.previous_usb_identity}),
+      })
+      const result = await response.json()
+      const notice = document.querySelector('#setup-notice')
+      if (response.status === 409) {
+        dialog.close()
+        notice.textContent = `${result.error || '暂时无法绑定'}。请在设备接入检查里重新选择。`
+        notice.hidden = false
+        refreshUsbSetup()
+        return
+      }
+      if (!response.ok) throw new Error(result.error || '恢复绑定失败')
+      dialog.close()
+      notice.textContent = `已接回 ${result.organ_id}，可以继续用原来的器官。`
+      notice.hidden = false
+      refreshUsbSetup()
+      button.click()
+    } catch (error) {
+      output.textContent = error.message
+    } finally {
+      submit.disabled = cancel.disabled = false
+    }
+  }
+  dialog.showModal()
+}
+
+function openFirstInstall(candidate) {
+  const dialog = document.querySelector('#first-install')
+  const form = dialog.querySelector('form')
+  const select = form.elements.namedItem('board')
+  const output = form.querySelector('output')
+  const submit = form.querySelector('[type=submit]')
+  const writePanel = form.querySelector('#first-install-write')
+  const confirmed = form.elements.namedItem('confirmed')
+  const write = form.querySelector('.write-first-install')
+  const ask = form.querySelector('.ask-first-install')
+  const showSetupHelp = () => {
+    const boardName = select.selectedOptions[0].textContent.trim()
+    const prompt = `我确认手上是 ${boardName} 空白板。脊髓提示：「${output.textContent}」请帮我检查可信固件来源和本机写入支持，告诉我下一步。写入前请等我确认设备。`
+    ask.textContent = '复制给 AI 的求助请求'
+    ask.hidden = false
+    ask.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(prompt)
+        ask.textContent = '已复制，发给你的 AI'
+      } catch {
+        output.textContent = prompt
+      }
+    }
+  }
+  let manifestSha256
+  form.querySelector('.first-install-port').textContent = candidate.path
+  const close = form.querySelector('.close-first-install')
+  close.onclick = () => dialog.close()
+  dialog.oncancel = event => { if (close.disabled) event.preventDefault() }
+  if (!submit.disabled) {
+    form.reset()
+    output.textContent = ''
+    writePanel.hidden = true
+    ask.hidden = true
+  }
+  select.onchange = () => {
+    output.textContent = ''
+    writePanel.hidden = true
+    ask.hidden = true
+    confirmed.checked = false
+    write.disabled = true
+    manifestSha256 = undefined
+  }
+  confirmed.onchange = () => { write.disabled = !confirmed.checked }
+  write.onclick = async () => {
+    if (!confirmed.checked || writePanel.hidden) return
+    const board = select.value
+    write.disabled = submit.disabled = select.disabled = confirmed.disabled = close.disabled = true
+    output.textContent = '正在检查空白状态并安装固件，请保持 USB 连接。'
+    try {
+      const response = await fetch('./setup/write-first-install', {
+        method:'POST', headers:{'Content-Type':'application/json','X-Spinal-Setup':'1'},
+        body:JSON.stringify({board, port:candidate.path, confirmed:true,
+                             manifest_sha256:manifestSha256, setup_id:candidate.setup_id}),
+      })
+      const result = await response.json()
+      if (response.status === 409) {
+        writePanel.hidden = true
+        manifestSha256 = undefined
+        dialog.close()
+        const notice = document.querySelector('#setup-notice')
+        notice.textContent = result.error || '安装确认已失效。请重新选择设备并准备安装包。'
+        notice.hidden = false
+        refreshUsbSetup()
+        return
+      }
+      if (!response.ok) throw new Error(result.error || '安装未完成')
+      writePanel.hidden = true
+      output.textContent = '已开始安装。关闭这里后，可在设备接入区查看进度。'
+      refreshFirstInstallProgress()
+    } catch (error) {
+      output.textContent = error.message
+    } finally {
+      confirmed.checked = false
+      submit.disabled = select.disabled = confirmed.disabled = close.disabled = false
+    }
+  }
+  form.onsubmit = async event => {
+    event.preventDefault()
+    if (submit.disabled || !select.value) return
+    const board = select.value
+    submit.disabled = select.disabled = close.disabled = true
+    writePanel.hidden = true
+    ask.hidden = true
+    manifestSha256 = undefined
+    output.textContent = '正在准备并核验安装包…'
+    try {
+      const response = await fetch('./setup/first-install', {
+        method:'POST', headers:{'Content-Type':'application/json', 'X-Spinal-Setup':'1'},
+        body:JSON.stringify({board}),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || '暂时无法准备安装包')
+      const writerHelp = {
+        esptool_missing:'请让 AI 或维护者补齐固件写入工具。',
+        esptool_incompatible:'固件写入工具版本不兼容，请让 AI 或维护者检查。',
+        port_check_unavailable:'本机缺少检查 USB 占用的工具，请让 AI 或维护者配置。',
+      }
+      const setupHelp = ({
+        release_source_missing:'这台电脑还没有配置固件发布源，请让维护者配置。',
+        board_source_missing:'发布源里没有这款板的安装包，请让维护者核对板型和发布配置。',
+        local_package_missing:'这台电脑还没有这款板的安装包，请让维护者核对包是否已就绪。',
+        trusted_key_missing:'这台电脑还缺少可信发布公钥，请向维护者获取。',
+      })[result.reason]
+      output.textContent = setupHelp || ({
+        package_verified:result.writer_available ? '安装包已核验。确认连接后可安装到空白板。'
+          : '安装包已核验。' + (writerHelp[result.writer_status] || '请让维护者启用本机固件写入支持。'),
+        source_unavailable:'这款板还没有可用的安装包或发布源，请联系维护者。',
+        package_unavailable:'这款板的本地安装包或可信公钥不齐，暂时无法安装。',
+        source_invalid:'发布源配置有误，请联系维护者检查。',
+        verification_failed:'安装包检查失败，请让维护者检查下载与签名。',
+      })[result.status] || '当前无法核验安装包，请联系维护者。'
+      manifestSha256 = result.manifest_sha256
+      writePanel.hidden = result.status !== 'package_verified' || !result.writer_available || !candidate.path || !manifestSha256
+      if (writePanel.hidden) showSetupHelp()
+      confirmed.checked = false
+      write.disabled = true
+    } catch (error) {
+      output.textContent = error.message
+    } finally {
+      submit.disabled = select.disabled = close.disabled = false
+    }
+  }
+  dialog.showModal()
+}
+
+function firstUseAction(organId, kind, status) {
+  const firstUse = ({
+    'xiao-cam':'拍一张新照片给我看',
+    lcd147:'显示一张测试图片并检查板端回执',
+    ee05:'显示一张测试价签并检查刷新票据',
+  })[kind === 'cam' ? 'xiao-cam' : kind]
+  const ask = document.createElement('button')
+  ask.type = 'button'
+  ask.textContent = '复制试用与绑定请求'
+  ask.onclick = async () => {
+    const prompt = `我刚接入设备 ${organId}。请用脊髓核实这台设备在线，用它${firstUse || '试一次设备功能'}。然后问我准备用它做什么，等我确认后用 set_organ_role 保存用途。`
+    try {
+      await navigator.clipboard.writeText(prompt)
+      ask.textContent = '已复制，发给你的 AI'
+    } catch {
+      status.textContent = prompt
+    }
+  }
+  return ask
+}
+
+let firstInstallProgressBusy = false
+let firstInstallProgressKey = ""
+async function refreshFirstInstallProgress() {
+  if (document.hidden || firstInstallProgressBusy) return
+  firstInstallProgressBusy = true
+  const output = document.querySelector('#first-install-progress')
+  try {
+    const response = await fetch('./setup/first-install-progress', {
+      headers:{'X-Spinal-Setup':'1'}, signal:AbortSignal.timeout(4000)
+    })
+    if (!response.ok) return
+    const {jobs} = await response.json()
+    const key = JSON.stringify(jobs)
+    if (key === firstInstallProgressKey) return
+    const progress = jobs.map(job => {
+      const message = ({
+        checking_port:'正在检查 USB 端口。',
+        writing:'正在检查闪存并写入固件，请保持 USB 连接。',
+        flash_verified:(job.automatic_reconnect ?? Boolean(firstUse))
+          ? '固件已写入并校验。请复位设备，等待自动发现。'
+          : '固件已写入并校验。请复位设备，并让 AI 或维护者核对新出现的设备。',
+        boot_log_observed:'已观察到原型板的启动日志。此板尚无可试用的脊髓器官。',
+        organ_ready:`设备已接入 · ${job.organ_id}`,
+        failed:job.error || '安装未完成。',
+      })[job.status]
+      const entry = document.createElement('li')
+      const status = document.createElement('span')
+      status.setAttribute('role', 'status')
+      status.textContent = `${job.port} · ${message} `
+      entry.append(status)
+      if (job.status === 'organ_ready') {
+        entry.append(firstUseAction(job.organ_id, job.board, status))
+      }
+      return entry
+    })
+    output.replaceChildren(...progress)
+    output.hidden = progress.length === 0
+    firstInstallProgressKey = key
+  } catch {
+    // Keep the previous state visible during transient polling failures.
+  } finally {
+    firstInstallProgressBusy = false
+  }
+}
+
+let setupViewKey = ''
+let setupWasCached = true
+function showSetupCandidates(result, cached) {
+  const details = document.querySelector('#unbound')
+  const candidates = result.setup_candidates || result.devices.filter(isUnbound)
+    .map(device => ({name:device.name, organ_id:device.identity.slice('organ:'.length),
+                     message:'请重新扫描，确认设备和连接。'}))
+  const key = JSON.stringify([cached, candidates])
+  if (key === setupViewKey) return
+  const wasHidden = details.hidden
+  const firstLiveView = setupWasCached && !cached
+  setupWasCached = cached
+  setupViewKey = key
+  const entries = candidates.map(candidate => {
+    const entry = document.createElement('li')
+    const label = document.createElement('strong')
+    label.textContent = candidate.organ_id ? `${candidate.name} · ${candidate.organ_id}` : candidate.name
+    const message = document.createElement('p')
+    message.textContent = cached ? '这是上次扫描的结果，请先重新扫描。' : candidate.message
+    entry.append(label)
+    if (candidate.path && candidate.path !== candidate.organ_id) {
+      const path = document.createElement('code')
+      path.textContent = ' ' + candidate.path
+      entry.append(path)
+    }
+    entry.append(message)
+    if (!cached && candidate.state === 'usb_ready' && candidate.organ_id) {
+      entry.append(firstUseAction(candidate.organ_id, candidate.kind, message))
+    }
+    if (!cached && candidate.usb_choices?.length) entry.append(selectUsbBinding(candidate))
+    if (!cached && candidate.state === 'identify_device' && candidate.setup_id) {
+      const setup = document.createElement('button')
+      setup.type = 'button'
+      setup.textContent = '准备空白板'
+      setup.onclick = () => openFirstInstall(candidate)
+      entry.append(setup)
+    }
+    if (!cached && ['identify_device', 'verify_connection', 'check_protocol', 'usb_identity_unavailable'].includes(candidate.state)) {
+      const ask = document.createElement('button')
+      ask.type = 'button'
+      ask.textContent = '复制给 AI 的接入请求'
+      ask.onclick = async () => {
+        const prompt = candidate.state === 'usb_identity_unavailable'
+          ? `脊髓识别到了 ${candidate.name}，但当前 USB 连接没有可绑定的设备标识。请帮我确认这台设备适合直连还是走其他接入方式，变更前先告诉我。`
+          : '我刚插入一台设备。请用脊髓扫描，帮我确认实物型号和连接状态。如果需要初始化，请告诉我下一步并等我确认。'
+        try {
+          await navigator.clipboard.writeText(prompt)
+          ask.textContent = '已复制，发给你的 AI'
+        } catch {
+          message.textContent = prompt
+        }
+      }
+      entry.append(ask)
+    }
+    return entry
+  })
+  details.querySelector('summary').textContent = `设备接入检查 · ${entries.length}`
+  details.querySelector('ul').replaceChildren(...entries)
+  details.hidden = entries.length === 0
+  if ((wasHidden || firstLiveView) && !cached && entries.length) details.open = true
+}
+
+let usbSetupRequest = false
+async function refreshUsbSetup() {
+  if (document.hidden || usbSetupRequest) return
+  usbSetupRequest = true
+  try {
+    const response = await fetch('./setup', {headers:{'X-Spinal-Setup':'1'}, signal:AbortSignal.timeout(4000)})
+    if (response.ok) showSetupCandidates(await response.json(), false)
+  } catch {
+    // Discovery remains available on the next poll or manual scan.
+  } finally {
+    usbSetupRequest = false
+  }
+}
+
+function collect({topology, devices, capability_organs}) {
+  const nodes = new Map([[root, {name:'脊髓', subtitle:'本机 · MCP', state:'verified', type:'core'}]])
+  const links = topology.links.filter(link => link.protocol && link.protocol !== "unbound")
+    .flatMap(link => {
+      const named = (link.services || []).filter(service => service.adapter_id);
+      const remaining = (link.services || []).filter(service => !service.adapter_id);
+      if (!named.length) return [link];
+      const routes = named.map(service => ({
+        ...link,to:service.adapter_id,state:service.state,endpoint:service.endpoint,
+        purpose:'remote-sensor',services:[service],organ_id:service.organ_id,
+      }));
+      if (remaining.length) routes.push({...link,services:remaining});
+      return routes;
+    })
+  for (const host of topology.hosts) {
+    const state = links.filter(link => link.to === host.id).map(link => link.state)
+    nodes.set(host.id, {name:host.name, subtitle:host.ganglion_id ? (host.wireless ? '无线神经节' : '神经节') + ' · ' + (host.ganglion_ack ? '已应答' : '未响应') :
+                          host.role === 'relay-brain' ? '中继大脑' : host.role === 'cloud' ? '云端服务' : '神经节',
+                        foreign:host.foreign, adapterVersion:host.agent_version,
+                        protocolVersion:host.spinal_protocol_version, alignment:host.protocol_alignment,
+                        displayOwner:({
+                          display_reported:'远端服务已报告可用屏幕',
+                          no_ready_display:'远端服务在线，暂无可用屏幕',
+                          service_unreachable:'远端屏幕控制服务无应答',
+                          unverified:'远端屏幕控制服务待检查',
+                        })[host.display_owner_state],
+                        services:host.services, ganglionId:host.ganglion_id,
+                        state:host.ganglion_state || (state.includes('verified') ? 'verified' : state.includes('reachable') ? 'reachable' : state[0]),
+                        type:'host', icon:host.role === 'relay-brain' ? 'thinking' : undefined})
+  }
+  for (const organ of capability_organs) {
+    if (organ.hide_topology_node) continue
+    const hardware = organ.capabilities.some(({id}) =>
+      ['power.battery@1', 'device.settings@1', 'gpio.read@1'].includes(id))
+    nodes.set('organ:' + organ.organ_id, {name:organ.name, state:organ.verification || organ.state, firmwareVersion:organ.firmware_version, adapterVersion:organ.adapter_version, protocolVersion:organ.spinal_protocol_version,
+                                        alignment:organ.protocol_alignment, foreign:organ.attachment === 'parasitic',
+                                        parasitic:organ.attachment === 'parasitic', hardwareId:organ.hardware_id,
+                                        hosted:!hardware && !['vision', 'hearing'].includes(iconFor(organ.organ_id, organ.capabilities))
+                                          && organ.capabilities.some(({id}) => /^(speech|vision|image|text|llm)\./.test(id)),
+                                        integrated: ['mac-camera', 'mac-microphone', 'mac-speaker'].includes(organ.organ_id),
+                                        icon:iconFor(organ.organ_id, organ.capabilities)})
+  }
+  for (const device of devices) {
+    if (isUnbound(device)) continue
+    const discovered = nodes.get(device.node_id)
+    const deviceIcon = iconFor(device.kind)
+    nodes.set(device.node_id, {name:device.name, state:device.state, firmwareVersion:device.firmware_version, adapterVersion:discovered?.adapterVersion,
+                              protocolVersion:device.spinal_protocol_version, alignment:device.protocol_alignment,
+                              foreign:device.kind === 'recamera' || discovered?.parasitic, parasitic:discovered?.parasitic,
+                              hardwareId:device.hardware_id || discovered?.hardwareId, aliases:device.aliases,
+                              integrated:discovered?.integrated || device.kind === 'mac-camera',
+                              icon:deviceIcon === 'peripheral' ? discovered?.icon || deviceIcon : deviceIcon,
+                              subtitle:device.organ_state || discovered?.subtitle})
+  }
+  const components = [...topology.components]
+  if (!demoEnabled && !components.some(item => item.id === 'component:hippocampus')) {
+    components.push({id:'component:hippocampus', name:'海马体', parent:root, kind:'signal-history', state:'configured'})
+  }
+  for (const component of components) {
+    if (component.kind === 'serial-port') {
+      nodes.set(component.id, {name:component.name, subtitle:component.subtitle || '串口',
+                               state:component.state || 'detected', icon:'peripheral'})
+    } else if (component.kind === 'remote-sensor-adapter') {
+      nodes.set(component.id, {name:component.name, subtitle:component.parent === root ? 'Mac · 进程内' : '设备网关 · HTTPS',
+                               hosted:true, physicalParent:component.parent,
+                               state:component.state || 'verified', icon:'peripheral'})
+    } else {
+      nodes.set(component.id, {name:component.name, subtitle:component.id === 'component:hippocampus' && !demoEnabled ? '本机数据 · 备份' : '进程内 · 信号历史', type:'memory', icon:'memory'})
+      links.push({from:component.parent, to:component.id, protocol:'进程内', state:component.state || 'verified'})
+    }
+  }
+  return {nodes, componentCount:components.length, links:links.filter(link => nodes.has(link.from) && nodes.has(link.to))}
+}
+
+function layout(nodes, links, compact) {
+  const positions = new Map()
+  const children = new Map()
+  const primary = new Map()
+  // Keep directly observed hosts anchored to the spinal cord. Inter-host routes can go both ways.
+  for (const link of links) {
+    if (link.to === root) continue
+    const current = primary.get(link.to)
+    const score = item => (['verified', 'ready'].includes(item.state) ? 4 : item.state === 'reachable' ? 3 : 0) +
+      (nodes.get(link.to).type === 'host' ? (item.from === root ? 1 : 0) : (item.from !== root ? 1 : 0))
+    if (!current || score(link) > score(current)) primary.set(link.to, link)
+  }
+  for (const id of nodes.keys()) {
+    if (id === root) continue
+    let parent = primary.get(id)?.from || root
+    const ancestry = new Set([id])
+    for (let ancestor = parent; ancestor !== root && ancestor; ancestor = primary.get(ancestor)?.from) {
+      if (ancestry.has(ancestor)) {
+        parent = root
+        break
+      }
+      ancestry.add(ancestor)
+    }
+    if (!children.has(parent)) children.set(parent, [])
+    children.get(parent).push(id)
+  }
+  const branches = children.get(root) || []
+  const local = branches.filter(id => nodes.get(id).type === 'memory' ||
+    (!nodes.get(id).type && (nodes.get(id).integrated ||
+      (nodes.get(id).hosted && (!nodes.get(id).physicalParent || nodes.get(id).physicalParent === root)))))
+  const external = branches.filter(id => !nodes.get(id).type && !local.includes(id))
+  const externalSensors = local.flatMap(id => children.get(id) || [])
+  const remote = branches.filter(id => nodes.get(id).type === 'host')
+  const count = id => (children.get(id) || []).reduce((sum, child) => sum + count(child), 0) || 1
+  const leafCount = external.length + externalSensors.length + remote.reduce((sum, id) => sum + count(id), 0)
+  const height = Math.max(620, Math.max(local.length, leafCount) * 74 + 88)
+  const center = height / 2
+  positions.set(root, {x:compact ? 246 : 475, y:center, depth:0, side:1})
+  local.forEach((id, index) => {
+    const offset = index - (local.length - 1) / 2
+    positions.set(id, {x:(compact ? 155 : 300) + (compact ? 2 : 5) * offset ** 2, y:center + offset * 74, depth:1, side:-1})
+  })
+  let nextLeaf = center - (leafCount - 1) * 37
+  function placeRemote(id, depth) {
+    const descendants = (children.get(id) || []).map(child => placeRemote(child, depth + 1))
+    const y = descendants.length ? (descendants[0] + descendants.at(-1)) / 2 : nextLeaf
+    if (!descendants.length) nextLeaf += 74
+    const x = nodes.get(id).type === 'host'
+      ? compact ? Math.min(460, 325 + (depth - 1) * 125) : Math.min(850, 625 + (depth - 1) * 200)
+      : compact ? 610 : 1075
+    positions.set(id, {x, y, depth, side:1})
+    return y
+  }
+  remote.forEach(id => placeRemote(id, 1))
+  external.forEach(id => placeRemote(id, 1))
+  externalSensors.forEach(id => placeRemote(id, 2))
+  // Keep unusual topologies visible, including disconnected observations.
+  for (const id of nodes.keys()) {
+    if (!positions.has(id)) {
+      positions.set(id, {x:compact ? 610 : 1075, y:nextLeaf, depth:1, side:1})
+      nextLeaf += 74
+    }
+  }
+  const hostPoints = [...nodes].filter(([, node]) => node.type === 'host')
+    .map(([id]) => positions.get(id)).sort((a, b) => a.y - b.y)
+  let lastHostY = -72
+  for (const point of hostPoints) {
+    point.y = Math.max(60, point.y, lastHostY + 116)
+    lastHostY = point.y
+  }
+  const bodies = new Map([[root, [root, ...local]]])
+  for (const [id, node] of nodes) {
+    if (node.type === 'host') {
+      const members = [...new Set([
+        ...(children.get(id) || []).filter(child => nodes.get(child).hosted),
+        ...[...nodes].filter(([, item]) => item.physicalParent === id).map(([child]) => child),
+      ])]
+      const anchor = positions.get(id)
+      members.forEach((child, index) => {
+        const point = positions.get(child)
+        if (nodes.get(child).physicalParent === id) point.y = anchor.y + 68 + index * 58
+        point.x = anchor.x + (compact ? 19 : 28)
+        if (Math.abs(point.y - anchor.y) < 36) point.y = anchor.y - 43
+      })
+      bodies.set(id, [id, ...members])
+    }
+  }
+  return {positions, primary, bodies, height:Math.max(height, nextLeaf + 25, lastHostY + 120, ...[...positions.values()].map(point => point.y + 77))}
+}
+
+function linkMedium(link) {
+  if (['wifi', 'ble', 'usb', 'lan'].includes(link.transport_medium)) return link.transport_medium
+  const protocol = link.protocol || ''
+  if (/wi[-‑ ]?fi/i.test(protocol)) return 'wifi'
+  if (/\bble\b|bluetooth/i.test(protocol)) return 'ble'
+  if (/\busb\b/i.test(protocol)) return 'usb'
+  if (/ethernet|\blan\b/i.test(protocol)) return 'lan'
+  if (/进程内|loopback|^hosted$|^avfoundation$|^core audio$|本机推理/i.test(protocol)) return 'local'
+  return ''
+}
+
+function stateClass(state) {
+  if (['verified', 'ready', 'reachable'].includes(state)) return 'active'
+  if (['unavailable', 'offline'].includes(state)) return 'offline'
+  return ''
+}
+
+let current = empty
+const narrow = matchMedia('(max-width: 900px)')
+
+const demo = document.querySelector('#activity-demo')
+const demoStatus = document.querySelector('#activity-status')
+const demoEnabled = new URLSearchParams(location.search).get('demo') === 'activity'
+let demoMode = 'running'
+let activityLayer
+let demoSegments = []
+demo.hidden = !demoEnabled
+
+function videoRoute(devices, links) {
+  const camera = devices.find(device => device.kind === 'xiao-cam')
+  const usb = links.find(link => camera && link.to === camera.node_id && link.protocol === 'USB')
+  if (!usb) return []
+  for (const hop of links.filter(link => link.from === usb.from && link.purpose === 'gateway')) {
+    const display = links.find(link => link.from === hop.to && devices.some(device =>
+      device.node_id === link.to && device.kind === 'lcd147' && device.state === 'ready'))
+    if (display) return [usb, hop, display]
+  }
+  return []
+}
+
+function showActivity() {
+  if (!activityLayer) return
+  activityLayer.replaceChildren()
+  activityLayer.dataset.mode = demoMode
+  for (const control of demo.querySelectorAll('button')) {
+    control.setAttribute('aria-pressed', String(control.dataset.mode === demoMode))
+  }
+  if (!demoSegments.length) {
+    demoStatus.textContent = '扫描到图传路径后可以预览效果。'
+    return
+  }
+  demoStatus.textContent = {
+    running:'JPEG 正在从相机流向 LCD147。',
+    waiting:'会话仍在，等待新帧。',
+    stopped:'已释放器官，链路回到静态显示。',
+  }[demoMode]
+  if (demoMode === 'stopped') return
+  demoSegments.forEach((path, index) => {
+    element('path', {d:path, class:'activity-base'}, activityLayer)
+    if (demoMode === 'running') {
+      element('path', {d:path, pathLength:1, class:'activity-flow',
+        style:`--end:${index === 0 ? 1 : -1};--offset:${index === 0 ? 0 : -index * 420}ms`}, activityLayer)
+    }
+  })
+}
+
+demo.addEventListener('click', event => {
+  const control = event.target.closest('button[data-mode]')
+  if (!control) return
+  demoMode = control.dataset.mode
+  showActivity()
+})
+
+const previewPanel = document.querySelector('#preview-app')
+const previewControls = [...previewPanel.querySelectorAll('button[data-preview-action]')]
+const previewStatus = document.querySelector('#preview-status')
+let previewGraph = []
+let previewPositions = new Map()
+let previewState
+let previousStats
+let previewMode = 'stopped'
+let previewBusy = false
+let previewHost
+
+let boardApps = new Map()
+let boardAppsBusy = false
+let selectedBoard
+let appOrbit
+
+function renderBoardApps() {
+  const nodes = [...map.querySelectorAll('[data-board-organ]')]
+  const host = [...map.querySelectorAll('[data-node-id]')].find(item => item.dataset.nodeId === previewHost)
+  host?.setAttribute('aria-expanded', String(previewHost === selectedBoard))
+  for (const node of nodes) {
+    const active = node.dataset.boardReady && boardApps.get(node.dataset.boardOrgan)?.active_app
+    node.classList.toggle('running-app', Boolean(active))
+    node.setAttribute('aria-expanded', String(node.dataset.nodeId === selectedBoard))
+  }
+
+  const node = nodes.find(item => item.dataset.nodeId === selectedBoard) ||
+    (selectedBoard && selectedBoard === previewHost ? host : null)
+  if (!node) {
+    previewPanel.hidePopover()
+    appOrbit.replaceChildren()
+    delete appOrbit.dataset.signature
+    return
+  }
+
+  const state = node.dataset.boardReady && boardApps.get(node.dataset.boardOrgan)
+  const heading = !node.dataset.boardReady ? '暂无回报' : state?.error ? '回报不可用' :
+    !state ? '读取中…' : state.inventory_complete ? '暂无已安装 App' : '清单未知'
+  const apps = [...(state?.apps || [])]
+  const active = state?.active_app
+  if (active && !apps.some(app => app.id === active)) apps.push({id:active})
+  const entries = node === host ? [{id:'图传 App', preview:true}] :
+    apps.length ? apps : [{id:heading, placeholder:true}]
+  const signature = JSON.stringify([selectedBoard, entries, active, state?.child_locked, state?.inventory_complete])
+  if (appOrbit.dataset.signature === signature) return
+  appOrbit.dataset.signature = signature
+  previewPanel.hidePopover()
+  appOrbit.replaceChildren()
+
+  const position = previewPositions.get(selectedBoard)
+  const {x, y} = position
+  const {width, height} = map.viewBox.baseVal
+  const side = x > width / 2 ? -1 : 1
+  const columnWidth = 176
+  const column = Math.max(12, Math.min(width - columnWidth - 12, x + (side > 0 ? 94 : -94 - columnWidth)))
+  const spacing = 39
+  const top = Math.max(24, Math.min(height - 24 - (entries.length - 1) * spacing,
+    y - (entries.length - 1) * spacing / 2))
+  const summary = [state?.child_locked && '童锁开启',
+    state && !state.error && !state.inventory_complete && '安装清单不完整'].filter(Boolean).join(' · ')
+  element('circle', {cx:x, cy:y, r:22, class:'halo'}, appOrbit)
+  entries.forEach((app, index) => {
+    const centerY = top + index * spacing
+    const live = !app.placeholder && app.id === active
+    const target = {x:column + (side > 0 ? 0 : columnWidth), y:centerY}
+    element('path', {d:fiberPath({x:x + side * 22, y}, target),
+      class:live ? 'tether live' : 'tether'}, appOrbit)
+    const caption = [app.id, live ? '运行中' : !app.placeholder && '已安装',
+      app.release != null && '发布 ' + app.release, summary].filter(Boolean).join(' · ')
+    const satellite = element('g', {class:live ? 'app-satellite live' : 'app-satellite',
+      transform:`translate(${column},${centerY})`, style:`--arrival:${index * 45}ms`,
+      role:app.placeholder ? 'img' : 'button', 'aria-label':app.preview ? '打开图传控制' : caption}, appOrbit)
+    if (app.preview) {
+      satellite.dataset.previewSatellite = 'true'
+      satellite.setAttribute('tabindex', '0')
+      satellite.setAttribute('aria-haspopup', 'dialog')
+      const open = () => {
+        if (previewPanel.matches(':popover-open')) {
+          previewPanel.hidePopover()
+          return
+        }
+        const {left, bottom} = satellite.getBoundingClientRect()
+        previewPanel.showPopover()
+        previewPanel.style.left = Math.max(8, Math.min(left, innerWidth - previewPanel.offsetWidth - 8)) + 'px'
+        previewPanel.style.top = Math.max(8, Math.min(bottom + 8, innerHeight - previewPanel.offsetHeight - 8)) + 'px'
+      }
+      satellite.addEventListener('click', open)
+      satellite.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          open()
+        }
+      })
+    }
+    if (!app.preview && !app.placeholder) {
+      satellite.setAttribute('tabindex', '0')
+      satellite.setAttribute('aria-haspopup', 'dialog')
+      activateWithKeyboard(satellite, () => openBoardControl(satellite, node.dataset.boardOrgan, app.id, state))
+    }
+    element('title', {}, satellite).textContent = caption
+    element('rect', {x:0, y:-15, width:columnWidth, height:30, rx:15, class:'shell'}, satellite)
+    element('path', {d:'M 17 -7 L 23 -3.5 L 23 3.5 L 17 7 L 11 3.5 L 11 -3.5 Z', class:'glyph'}, satellite)
+    const name = app.id.length > 19 ? app.id.slice(0, 18) + '…' : app.id
+    element('text', {x:32, y:4, class:app.placeholder ? 'release' : ''}, satellite).textContent = name
+    if (live || app.preview) element('circle', {cx:columnWidth - 13, cy:0, r:2.7, class:'beacon'}, satellite)
+  })
+  updatePreviewSatellite()
+}
+
+function updatePreviewSatellite() {
+  const satellite = appOrbit?.querySelector('[data-preview-satellite]')
+  satellite?.classList.toggle('live', previewMode === 'running')
+  satellite?.querySelector('title').replaceChildren(previewStatus.textContent)
+  satellite?.setAttribute('aria-label', '打开图传控制 · ' + previewStatus.textContent)
+  satellite?.previousElementSibling?.classList.toggle('live', previewMode === 'running')
+}
+
+map.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !selectedBoard) return
+  selectedBoard = undefined
+  map.querySelector('.node.selected')?.classList.remove('selected')
+  renderBoardApps()
+})
+
+async function refreshBoardApps() {
+  if (demoEnabled || document.hidden || boardAppsBusy || previewBusy || deploymentTarget) return
+  boardAppsBusy = true
+  try {
+    const organs = [...new Set([...map.querySelectorAll('[data-board-ready]')].map(node => node.dataset.boardOrgan))]
+    const entries = await Promise.all(organs.map(async id => {
+      try {
+        const response = await fetch('./board-apps/' + encodeURIComponent(id), {
+          method:'POST', headers:{'X-Spinal-Board-Apps':'1'}, signal:AbortSignal.timeout(10000)
+        })
+        const state = await response.json()
+        return [id, response.ok ? state : {error:state.error || '状态未知'}]
+      } catch {
+        return [id, {error:'状态未知'}]
+      }
+    }))
+    boardApps = new Map(entries)
+    renderBoardApps()
+    highlightTargets()
+  } finally {
+    boardAppsBusy = false
+  }
+}
+
+function showPreviewRoute() {
+  if (demoEnabled || !activityLayer) return
+  activityLayer.replaceChildren()
+  activityLayer.dataset.mode = previewMode
+  const processor = previewMode === 'running' && previewState?.processing_organ
+  for (const node of map.querySelectorAll('[data-node-id]')) {
+    node.classList.toggle('processing', Boolean(processor && node.dataset.nodeId === processor))
+  }
+  if (!previewState?.active) return
+  const placement = processor && previewGraph.find(segment =>
+    segment.to === processor && segment.purpose === 'placement')
+  const host = placement?.from
+  const route = previewState.route.map(id => id === host ? processor : id)
+  const segments = route.slice(1).map((to, index) => {
+    const from = route[index]
+    if (placement && (from === processor || to === processor)) {
+      const points = [previewPositions.get(from), previewPositions.get(to)]
+      if (points.every(Boolean)) return {from, to, path:fiberPath(...points)}
+    }
+    return previewGraph.find(segment => segment.from === from && segment.to === to) ||
+      previewGraph.find(segment => segment.from === to && segment.to === from)
+  })
+  if (!segments.length || segments.some(segment => !segment)) return
+  segments.forEach((segment, index) => {
+    element('path', {d:segment.path, class:'activity-base', 'data-from':route[index], 'data-to':route[index + 1]}, activityLayer)
+    if (previewMode === 'running') {
+      element('path', {d:segment.path, pathLength:1, class:'activity-flow',
+        style:`--end:${segment.from === route[index] ? -1 : 1};--offset:${-index * 420}ms`}, activityLayer)
+    }
+  })
+}
+
+async function refreshPreview(operation = 'status') {
+  if (demoEnabled || previewBusy || (operation === 'status' && (document.hidden || boardAppsBusy))) return
+  previewBusy = true
+  for (const control of previewControls) control.disabled = true
+  if (operation !== 'status') previewStatus.textContent = '正在切换…'
+  try {
+    const response = await fetch('./preview/' + operation, {method:'POST', headers:{'X-Spinal-Preview':'1'}})
+    const state = await response.json()
+    if (!response.ok) throw new Error(state.error || '无法读取图传状态')
+    previewHost = state.host_node
+    const sample = state.stats
+    const advancing = state.active && sample?.connected && previousStats &&
+      state.boot_id === previousStats.boot && state.generation === previousStats.generation &&
+      sample.presented > previousStats.presented
+    const mode = state.active ? (advancing ? 'running' : 'waiting') : 'stopped'
+    const routeChanged = JSON.stringify(state.route) !== JSON.stringify(previewState?.route)
+    if (sample) previousStats = {boot:state.boot_id, generation:state.generation, presented:sample.presented}
+    else previousStats = undefined
+    const processorChanged = state.processing_organ !== previewState?.processing_organ
+    previewState = state
+    const appLabel = state.active_app
+    const detection = state.detection
+    const telemetry = state.mode === 'detect' && detection
+      ? ` · ${detection.objects} 个目标 · ${detection.inference_ms} ms 推理` : ''
+    for (const control of previewControls) {
+      const action = control.dataset.previewAction
+      if (action === 'detect') control.hidden = !state.detector_configured
+      if (action !== 'stop') {
+        control.setAttribute('aria-pressed', String(state.active &&
+          (state.mode === 'detect' ? action === 'detect' : action === 'start')))
+      }
+    }
+    previewStatus.textContent = state.error || (state.locked ? '设备已锁定' : state.occupied ? (appLabel ? '屏幕正在运行 · ' + appLabel : '其他 App 正在使用屏幕') :
+      !state.installed ? '取景器未安装' : advancing ? '正在传输 · LCD 已提交 ' + sample.presented + ' 帧' + telemetry :
+      state.active ? '等待画面' : '已停止')
+    if (mode !== previewMode || routeChanged || processorChanged) {
+      previewMode = mode
+      showPreviewRoute()
+    }
+  } catch (error) {
+    previewState = undefined
+    previousStats = undefined
+    previewMode = 'stopped'
+    previewStatus.textContent = error.message
+    showPreviewRoute()
+  } finally {
+    renderBoardApps()
+    updatePreviewSatellite()
+    previewBusy = false
+    for (const control of previewControls) {
+      control.disabled = !previewState?.installed || previewState.occupied || previewState.locked ||
+        (control.dataset.previewAction === 'stop' && !previewState.active)
+    }
+  }
+}
+
+for (const control of previewControls) {
+  control.addEventListener('click', () => refreshPreview(control.dataset.previewAction))
+}
+
+function fiberPath(from, to, bend = 0, side = 0) {
+  const dx = to.x - from.x
+  const curve = Math.abs(dx) * .44 + 12
+  const direction = Math.sign(dx) || 1
+  return `M ${from.x} ${from.y} C ${from.x + (side || direction * curve)} ${from.y + bend}, ${to.x + (side || -direction * curve)} ${to.y + bend}, ${to.x} ${to.y}`
+}
+
+function showLinkDetails(routes, nodes) {
+  const wrap = document.createElement('div')
+  wrap.className = 'route-details'
+  for (const link of routes) {
+    const section = document.createElement('section')
+    section.classList.add('topology-card')
+    const title = document.createElement('strong')
+    title.textContent = nodes.get(link.from).name + ' → ' + nodes.get(link.to).name
+    const list = document.createElement('dl')
+    const medium = linkMedium(link)
+    const transport = {wifi:'Wi‑Fi', ble:'BLE', lan:'有线 LAN', usb:'USB', local:'本机'}[medium]
+    const fields = [
+      ['传输介质', transport || '未知'], ['协议', link.protocol], ['状态', labels[link.state]],
+      ['接入方式', link.attachment === 'parasitic' && '寄生适配 · 器官本机'],
+      ['源接口', link.local_interface || link.source_interface],
+      ['源地址', link.source_address], ['源网段', link.source_network],
+      ['目标地址', link.target_address], ['下一跳网关', link.route_gateway],
+      ['BLE 地址', medium === 'ble' && (link.endpoint?.match(/(?:[0-9a-f]{2}:){5}[0-9a-f]{2}/i)?.[0] || '扫描未上报')],
+      ['端点', link.endpoint], ['关联器官', link.organ_id],
+      ['网关服务', link.services?.map(service => [service.organ_id, service.endpoint].filter(Boolean).join(' · ')).join(' / ')]
+    ]
+    for (const [label, value] of fields) {
+      if (!value) continue
+      const term = document.createElement('dt')
+      const entry = document.createElement('dd')
+      term.textContent = label
+      entry.textContent = value
+      list.append(term, entry)
+    }
+    section.append(title, list)
+    wrap.append(section)
+  }
+  detail.replaceChildren(wrap)
+}
+
+const libraryPanel = document.querySelector('#app-library')
+const librarySearch = document.querySelector('#library-search')
+const libraryList = document.querySelector('#library-list')
+const libraryFile = document.querySelector('#library-file')
+const libraryExport = document.querySelector('#library-export')
+const libraryMessage = document.querySelector('#library-message')
+const libraryDialog = document.querySelector('#library-confirm')
+const libraryImpact = document.querySelector('#library-impact')
+const libraryInstall = document.querySelector('#library-install')
+const libraryCancel = document.querySelector('#library-cancel')
+let libraryApps = []
+let selectedRelease
+let pendingInstall
+let libraryBusy = false
+
+async function libraryRequest(action, args) {
+  const response = await fetch('./app-library/' + action, {
+    method:'POST', headers:{'X-Spinal-App-Library':'1','Content-Type':'application/json'},
+    body:args ? JSON.stringify(args) : undefined
+  })
+  const result = await response.json()
+  if (!response.ok) throw new Error(result.error || '安装请求失败')
+  return result
+}
+
+const libraryReleases = document.querySelector('#library-releases')
+const releaseSource = document.querySelector('#library-release-source')
+const releaseRefresh = document.querySelector('#library-release-refresh')
+const releaseStatus = document.querySelector('#library-release-status')
+const releaseList = document.querySelector('#library-release-list')
+let releaseBusy = false
+
+const workflowPanel = document.querySelector('#library-workflows')
+const workflowStatus = document.querySelector('#library-workflow-status')
+const workflowList = document.querySelector('#library-workflow-list')
+let loadingWorkflows = false
+let historySequence = 0
+
+async function openWorkflowHistory(runId) {
+  const sequence = ++historySequence
+  const dialog = document.querySelector('#workflow-history')
+  const output = dialog.querySelector('output')
+  const list = dialog.querySelector('ol')
+  dialog.querySelector('h2').textContent = '本次运行'
+  output.textContent = '正在读取回执…'
+  list.replaceChildren()
+  dialog.showModal()
+  try {
+    const run = await libraryRequest('workflow-details', {run_id:runId})
+    if (sequence !== historySequence) return
+    dialog.querySelector('h2').textContent = run.name
+    output.textContent = `已确认 ${run.step} / ${run.steps.length} 步`
+    for (const step of run.steps) {
+      const row = document.createElement('li')
+      const title = document.createElement('strong')
+      title.textContent = step.action
+      row.append(title)
+      for (const observation of step.observations) {
+        const note = document.createElement('div')
+        note.textContent = observation
+        row.append(note)
+      }
+      for (const effect of step.receipts) {
+        const note = document.createElement('div')
+        const receipt = effect.receipt
+        let result = '设备动作已登记，等待回执'
+        if (receipt?.display === 'acknowledged') result = '屏幕已应答'
+        if (receipt?.played_ms) result = `已播报 ${receipt.played_ms} 毫秒`
+        if (receipt?.ticket) {
+          const refresh = {complete:'刷新完成', timeout:'等待刷新超时', queued:'排队中', refreshing:'刷新中'}
+          result = `票据 ${receipt.ticket} · ${refresh[receipt.refresh] || '请核对刷新状态'}`
+        }
+        note.textContent = effect.organ_id + ' · ' + result
+        row.append(note)
+      }
+      list.append(row)
+    }
+  } catch (error) {
+    if (sequence === historySequence) output.textContent = error.message
+  }
+}
+
+async function loadSavedWorkflows() {
+  if (!workflowPanel.open || loadingWorkflows || document.hidden) return
+  loadingWorkflows = true
+  try {
+    const {apps} = await libraryRequest('workflows')
+    const states = {ready:'待继续', in_progress:'进行中', blocked:'等待确认', stopped:'已停止', completed:'已完成'}
+    const entries = apps.map(app => {
+      const row = document.createElement('li')
+      const caption = document.createElement('span')
+      const pending = app.run && ['ready','in_progress','blocked'].includes(app.run.status)
+      caption.textContent = app.name + (app.run ? ` · ${states[app.run.status] || '待查看'}` : '')
+      const copy = document.createElement('button')
+      copy.type = 'button'
+      copy.textContent = pending ? '复制继续请求' : '复制运行请求'
+      copy.onclick = async () => {
+        const prompt = pending
+          ? `请通过脊髓 MCP 接着处理我保存的流程 ${app.id}，本次运行 ID 是 ${app.run.id}。先读取原运行记录，核对卡住的步骤和实际设备状态，再和我确认下一步。`
+          : `请通过脊髓 MCP 运行我保存的流程 ${app.id}。先确认这次要用的设备和所需输入。`
+        try {
+          await navigator.clipboard.writeText(prompt)
+          workflowStatus.textContent = '已复制，发给你的 AI 即可。'
+        } catch {
+          workflowStatus.textContent = prompt
+        }
+      }
+      const actions = document.createElement('div')
+      actions.className = 'workflow-actions'
+      actions.append(copy)
+      if (app.run) {
+        const history = document.createElement('button')
+        history.type = 'button'
+        history.textContent = '查看回执'
+        history.onclick = () => openWorkflowHistory(app.run.id)
+        actions.append(history)
+      }
+      if (pending) {
+        const stop = document.createElement('button')
+        stop.type = 'button'
+        stop.textContent = '停止后续步骤'
+        stop.onclick = async () => {
+          stop.disabled = copy.disabled = true
+          try {
+            await libraryRequest('workflow-stop', {run_id:app.run.id, expected_revision:app.run.revision})
+            await loadSavedWorkflows()
+            workflowStatus.textContent = '已停止后续步骤，记录保留。已发出的设备动作仍可核对。'
+          } catch (error) {
+            await loadSavedWorkflows()
+            workflowStatus.textContent = error.message
+          } finally {
+            stop.disabled = copy.disabled = false
+          }
+        }
+        actions.append(stop)
+      }
+      row.append(caption, actions)
+      return row
+    })
+    workflowList.replaceChildren(...entries)
+    workflowStatus.textContent = apps.length ? '' : '还没有流程。可以先告诉 AI 你想让哪些设备一起做什么。'
+  } catch (error) {
+    workflowStatus.textContent = error.message
+  } finally {
+    loadingWorkflows = false
+  }
+}
+
+workflowPanel.ontoggle = loadSavedWorkflows
+
+async function showRemoteReleases() {
+  if (releaseBusy || !releaseSource.value) return
+  const sourceId = releaseSource.value
+  releaseBusy = releaseSource.disabled = releaseRefresh.disabled = true
+  releaseStatus.textContent = '正在核验发布目录…'
+  releaseList.replaceChildren()
+  try {
+    const {items} = await libraryRequest('releases', {source_id:sourceId})
+    releaseStatus.textContent = items.length ? '' : '这个来源暂无 App。'
+    for (const item of items) {
+      const row = document.createElement('li')
+      const description = document.createElement('span')
+      const localVersion = Number.isInteger(item.local_release) ? item.local_release : undefined
+      const localLabel = localVersion === undefined ? '' : ` · 本机版本 ${localVersion}`
+      description.textContent = `${item.name} · ${item.kind} · 发布版本 ${item.release}${localLabel}`
+      const fetchButton = document.createElement('button')
+      fetchButton.type = 'button'
+      fetchButton.disabled = localVersion !== undefined && localVersion >= item.release
+      fetchButton.textContent = localVersion === undefined ? '取到应用仓'
+        : localVersion === item.release ? '已在应用仓'
+        : localVersion > item.release ? '本机版本较新' : '下载新版'
+      fetchButton.setAttribute('aria-label', `${fetchButton.textContent}：${item.name} 版本 ${item.release}`)
+      fetchButton.onclick = async () => {
+        if (releaseBusy) return
+        releaseBusy = releaseSource.disabled = releaseRefresh.disabled = fetchButton.disabled = true
+        releaseStatus.textContent = `正在获取 ${item.name}…`
+        try {
+          await libraryRequest('fetch', {source_id:sourceId, item_id:item.id, expected_release:item.release,
+                                         expected_sha256:item.package_sha256})
+          await loadLibrary()
+          releaseStatus.textContent = `已将 ${item.name} 加入应用仓，可在本机选择设备安装。`
+          fetchButton.textContent = '已在应用仓'
+          fetchButton.setAttribute('aria-label', `已在应用仓：${item.name} 版本 ${item.release}`)
+          description.textContent = `${item.name} · ${item.kind} · 发布版本 ${item.release} · 本机版本 ${item.release}`
+        } catch (error) {
+          releaseStatus.textContent = error.message
+          fetchButton.disabled = false
+        } finally {
+          releaseBusy = releaseSource.disabled = releaseRefresh.disabled = false
+        }
+      }
+      row.append(description, fetchButton)
+      releaseList.append(row)
+    }
+  } catch (error) {
+    releaseStatus.textContent = error.message
+  } finally {
+    releaseBusy = releaseSource.disabled = releaseRefresh.disabled = false
+  }
+}
+
+releaseSource.onchange = showRemoteReleases
+releaseRefresh.onclick = showRemoteReleases
+libraryReleases.ontoggle = async () => {
+  if (!libraryReleases.open || releaseBusy) return
+  releaseBusy = releaseSource.disabled = releaseRefresh.disabled = true
+  releaseStatus.textContent = '正在读取发布源…'
+  releaseList.replaceChildren()
+  try {
+    const {sources} = await libraryRequest('sources')
+    releaseSource.replaceChildren(...sources.map(source => new Option(source.id, source.id)))
+    releaseStatus.textContent = sources.length ? '' : '尚未配置 App 发布源。'
+  } catch (error) {
+    releaseSource.replaceChildren()
+    releaseStatus.textContent = error.message
+  } finally {
+    releaseBusy = false
+    releaseSource.disabled = releaseRefresh.disabled = !releaseSource.options.length
+  }
+  if (releaseSource.value) await showRemoteReleases()
+}
+
+const libraryAuthorize = document.querySelector('#library-authorize')
+const publisherFlow = document.querySelector('#library-publisher-flow')
+const ownerFile = document.querySelector('#library-owner-file')
+const boardControl = document.querySelector('#board-app-control')
+let wantedWarehouse = false
+let fitResults = new Map()
+let deploymentLayer
+let deploymentTarget
+
+function activateWithKeyboard(node, action) {
+  node.addEventListener('click', action)
+  node.addEventListener('keydown', event => {
+    if (!['Enter', ' '].includes(event.key)) return
+    event.preventDefault()
+    action()
+  })
+}
+
+function placePopover(panel, anchor) {
+  if (!panel.matches(':popover-open')) panel.showPopover()
+  const {left, bottom, top} = anchor.getBoundingClientRect()
+  panel.style.left = Math.max(8, Math.min(left, innerWidth - panel.offsetWidth - 8)) + 'px'
+  panel.style.top = Math.max(8, bottom + panel.offsetHeight + 10 < innerHeight ? bottom + 8 :
+    top >= panel.offsetHeight + 8 ? top - panel.offsetHeight - 8 : innerHeight - panel.offsetHeight - 8) + 'px'
+}
+
+function syncWarehouse() {
+  const anchor = map.querySelector('#warehouse-node')
+  anchor?.setAttribute('aria-expanded', String(wantedWarehouse))
+  if (wantedWarehouse && anchor) {
+    const opening = !libraryPanel.matches(':popover-open')
+    placePopover(libraryPanel, anchor)
+    if (opening) loadSavedWorkflows()
+  }
+  else libraryPanel.hidePopover()
+}
+
+function openBoardControl(anchor, organId, app, state) {
+  const operation = state.active_app === app ? 'stop' : state.active_app ? 'switch' : 'start'
+  const action = {start:'启动', stop:'停止', switch:'切换到'}[operation]
+  const label = boardControl.querySelector('p')
+  const confirm = boardControl.querySelector('button')
+  label.textContent = state.child_locked ? '器官童锁已开启' : app
+  confirm.textContent = action + ' ' + app
+  confirm.disabled = Boolean(state.child_locked)
+  confirm.onclick = async () => {
+    confirm.disabled = true
+    label.textContent = '等待板端确认…'
+    try {
+      await libraryRequest('control', {organ_id:organId, app, operation,
+        boot_id:state.boot_id, generation:state.generation})
+      boardControl.hidePopover()
+      refreshBoardApps()
+    } catch (error) {
+      label.textContent = error.message
+      refreshBoardApps()
+    }
+  }
+  placePopover(boardControl, anchor)
+}
+
+function targetReason(node) {
+  if (!selectedRelease || selectedRelease.trust_state === 'unsigned') return ''
+  if (node.dataset.boardKind !== selectedRelease.kind) return '板型不匹配'
+  if (!node.dataset.boardReady) return '器官未响应'
+  if (boardApps.get(node.dataset.boardOrgan)?.child_locked) return '童锁开启'
+  return fitResults.get(node.dataset.boardOrgan) ?? '检查兼容性…'
+}
+
+function highlightTargets() {
+  for (const node of map.querySelectorAll('[data-board-kind]')) {
+    const reason = targetReason(node)
+    const ready = reason === '可安装'
+    node.classList.toggle('drop-target', ready)
+    node.classList.toggle('rejected', Boolean(reason && !ready))
+    const note = node.querySelector('.fit-note')
+    if (note) note.textContent = reason.length > 24 ? reason.slice(0,23) + '…' : reason
+    node.querySelector('title').textContent = [node.dataset.boardName, reason].filter(Boolean).join(' · ')
+  }
+}
+
+function checkTargets(app) {
+  const results = fitResults
+  const targets = [...map.querySelectorAll('[data-board-ready]')].filter(node => node.dataset.boardKind === app.kind)
+  for (const node of targets) {
+    const id = node.dataset.boardOrgan
+    if (results.has(id)) continue
+    results.set(id, '检查兼容性…')
+    libraryRequest('check', {item_id:app.id, organ_id:id}).then(
+      () => results.set(id, '可安装'), error => results.set(id, error.message)
+    ).finally(() => { if (results === fitResults) highlightTargets() })
+  }
+}
+
+function drawDeployment() {
+  if (!deploymentLayer) return
+  deploymentLayer.replaceChildren()
+  if (!deploymentTarget) return
+  map.querySelectorAll('[data-board-organ]').forEach(node =>
+    node.classList.toggle('deploying', node.dataset.boardOrgan === deploymentTarget))
+  const node = [...map.querySelectorAll('[data-board-organ]')].find(node => node.dataset.boardOrgan === deploymentTarget)
+  if (!node) return
+  // Animate a unique shortest path over observed transport edges. Otherwise pulse the target.
+  const target = node.dataset.nodeId
+  function routeTo(id, seen) {
+    if (id === root) return [[]]
+    if (seen.has(id)) return []
+    const parents = previewGraph.filter(link => link.to === id && link.path && link.state === 'verified' &&
+      !['hid', 'placement', 'discovery', 'ganglion-probe', 'observation'].includes(link.purpose))
+    return parents.flatMap(link => routeTo(link.from, new Set([...seen, id])).map(route => [...route, link]))
+  }
+  const routes = routeTo(target, new Set()).sort((a, b) => a.length - b.length)
+  if (!routes.length || routes[1]?.length === routes[0].length) return
+  const origin = previewPositions.get(root)
+  const anchor = map.querySelector('#warehouse-node')
+  const local = anchor ? fiberPath({x:Number(anchor.dataset.x), y:Number(anchor.dataset.y)}, origin) : null
+  const paths = [local, ...routes[0].map(link => link.path)].filter(Boolean)
+  paths.forEach((path, index) => {
+    element('path', {d:path, class:'deploy-track', opacity:.35}, deploymentLayer)
+    element('path', {d:path, pathLength:1, class:'deploy-track activity-flow',
+      style:`--offset:${index * 210}ms`}, deploymentLayer)
+  })
+}
+
+function chooseRelease(app) {
+  selectedRelease = app?.trust_state === 'unsigned' ? undefined : app
+  fitResults = new Map()
+  delete libraryPanel.dataset.carrying
+  if (selectedRelease) checkTargets(selectedRelease)
+  libraryExport.disabled = !app?.shareable
+  libraryExport.title = app && !app.shareable ? '此条目没有可导出的签名发布' : ''
+  libraryMessage.textContent = app?.trust_state === 'unsigned' ? '此草稿需要签名后才能安装' :
+    app?.trust_state === 'third_party' ? '已拿起 ' + app.name + ' · 放到器官上检查是否可以安装' :
+    app ? `已选择 ${app.name}，点击图中高亮的器官${app.shareable ? '' : ' · 本机包'}` :
+    '把 App 拖到器官上，或先选 App 再点器官'
+  for (const card of libraryList.children)
+    card.setAttribute('aria-pressed', String(card.dataset.releaseId === app?.id))
+  highlightTargets()
+}
+
+function renderLibrary() {
+  const query = librarySearch.value.trim().toLowerCase()
+  libraryList.replaceChildren()
+  for (const app of libraryApps.filter(item => [item.name,item.description,item.app,item.kind]
+      .some(value => value.toLowerCase().includes(query)))) {
+    const card = document.createElement('button')
+    card.type = 'button'
+    card.draggable = app.trust_state !== 'unsigned'
+    card.className = 'app-card'
+    card.dataset.art = app.app
+    card.title = app.description
+    card.dataset.releaseId = app.id
+    card.setAttribute('aria-pressed', String(app.id === selectedRelease?.id))
+    const icon = document.createElement('span')
+    icon.className = 'tile-icon'
+    icon.setAttribute('aria-hidden','true')
+    icon.textContent = ({calendar:'▦',pointer:'↖',camera_preview:'▣'})[app.app] || '◇'
+    const name = document.createElement('span')
+    name.className = 'tile-name'
+    name.textContent = app.name
+    const board = document.createElement('small')
+    const boardName = {ee05:'EE05 墨水屏', lcd147:'LCD147', 'xiao-cam':'XIAO Cam', sticky:'reTerminal Sticky'}[app.kind]
+    board.textContent = app.trust_state === 'unsigned' ? '未签名草稿' :
+      boardName + (app.trust_state === 'third_party' ? ' · 第三方来源' : '')
+    card.append(icon,name,board)
+    card.addEventListener('click', () => {
+      chooseRelease(selectedRelease === app ? undefined : app)
+      if (selectedRelease && innerWidth <= 680) {
+        libraryPanel.dataset.carrying = ''
+        syncWarehouse()
+      }
+    })
+    card.addEventListener('dragstart', event => {
+      event.dataTransfer.setData('application/x-spinal-app', app.id)
+      event.dataTransfer.effectAllowed = 'copy'
+      if (selectedRelease !== app) chooseRelease(app)
+      libraryPanel.dataset.carrying = ''
+    })
+    card.addEventListener('dragend', () => {
+      delete libraryPanel.dataset.carrying
+      for (const node of map.querySelectorAll('.drag-over')) node.classList.remove('drag-over')
+    })
+    libraryList.append(card)
+  }
+  if (!libraryList.children.length)
+    libraryMessage.textContent = libraryApps.length ? '没有匹配的 App' : '本机还没有签名发布包'
+  else if (!selectedRelease) chooseRelease()
+}
+
+async function checkRelease(app, organ, anchor) {
+  if (libraryBusy || libraryDialog.matches(':popover-open')) return
+  libraryBusy = true
+  pendingInstall = undefined
+  libraryInstall.disabled = true
+  libraryCancel.disabled = false
+  libraryImpact.textContent = `正在检查 ${app.name} 和 ${organ.name}…`
+  publisherFlow.hidden = true
+  wantedWarehouse = false
+  syncWarehouse()
+  placePopover(libraryDialog, anchor)
+  try {
+    const args = {item_id:app.id, organ_id:organ.id}
+    const result = await libraryRequest('check', args)
+    if (!libraryDialog.matches(':popover-open')) return
+    pendingInstall = {...args, confirmation:result.confirmation}
+    const replaced = result.replaces.map(id => libraryApps.find(item => item.kind === app.kind && item.app === id)?.name || id)
+    const replacements = replaced.length ? ` 会替换同槽的 ${replaced.join('、')}。` : ''
+    const willStop = result.replaces.includes(result.active_app) ? ' 当前运行的 App 会停止。' : ''
+    const action = result.updating ? '更新' : '安装'
+    libraryImpact.textContent = `将 ${app.name} ${action}到 ${organ.name}。${replacements}${willStop} 安装后可按需启动。`
+    libraryInstall.textContent = '确认' + action
+    libraryInstall.disabled = false
+  } catch (error) {
+    libraryImpact.textContent = error.message
+    if (app.trust_state === 'third_party' && error.message.includes('尚未授权')) {
+      showPublisherApproval(app, organ, anchor)
+    }
+  } finally {
+    libraryBusy = false
+  }
+}
+
+function showPublisherApproval(app, organ, anchor) {
+  libraryImpact.textContent = organ.name + ' 需要所有者确认，才能安装 ' + app.name + '。'
+  publisherFlow.querySelector('p').textContent =
+    '确认的是这个 App 的来源。允许后，该来源的其他兼容 App 也可在 ' + organ.name + ' 安装。'
+  publisherFlow.querySelector('code').textContent = app.publisher_fingerprint
+  publisherFlow.querySelector('details').open = false
+  publisherFlow.hidden = false
+  libraryAuthorize.onclick = async () => {
+    libraryAuthorize.disabled = true
+    try {
+      const request = await libraryRequest('trust-prepare', {organ_id:organ.id, action:'grant', item_id:app.id})
+      downloadLibraryJson(request, 'publisher-request.json')
+      libraryImpact.textContent = '请让设备所有者核对来源并签名，再上传签好的确认单。'
+    } catch (error) {
+      libraryImpact.textContent = error.message
+    } finally {
+      libraryAuthorize.disabled = false
+    }
+  }
+  ownerFile.onchange = async () => {
+    const file = ownerFile.files?.[0]
+    ownerFile.value = ''
+    if (!file || libraryBusy) return
+    libraryBusy = true
+    libraryCancel.disabled = true
+    try {
+      if (file.size > 4096) throw new Error('确认单文件过大')
+      const permit = JSON.parse(await file.text())
+      if (permit.challenge?.organ_id !== organ.id || permit.challenge.action !== 'grant' ||
+          permit.challenge.item_id !== app.id) throw new Error('请选择这台器官和这个 App 对应的确认单')
+      await libraryRequest('trust-apply', {permit})
+    } catch (error) {
+      libraryImpact.textContent = error.message
+      return
+    } finally {
+      libraryCancel.disabled = false
+      libraryBusy = false
+    }
+    libraryDialog.hidePopover()
+    await checkRelease(app, organ, anchor)
+  }
+  placePopover(libraryDialog, anchor)
+}
+
+document.querySelector('#library-owner-reply').addEventListener('click', () => ownerFile.click())
+
+document.querySelector('#library-import').addEventListener('click', () => libraryFile.click())
+libraryFile.addEventListener('change', async () => {
+  const file = libraryFile.files?.[0]
+  libraryFile.value = ''
+  if (!file) return
+  try {
+    if (file.size > 16000) throw new Error('分享包超出大小限制')
+    const bundle = file.name.toLowerCase().endsWith('.elf') ?
+      {format:'spinal-app-draft-v1', name:file.name, elf:btoa(String.fromCharCode(...new Uint8Array(await file.arrayBuffer())))} :
+      JSON.parse(await file.text())
+    const result = await libraryRequest('import', {bundle})
+    chooseRelease()
+    await loadLibrary()
+    libraryMessage.textContent = result.result === 'present' ? `${result.name} 已在本地库` :
+      `${result.name} 已导入`
+  } catch (error) {
+    libraryMessage.textContent = error.message || '无法导入 App'
+  }
+})
+function downloadLibraryJson(value, filename) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(value)], {type:'application/json'}))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+const trustPanel = document.querySelector('#library-trust')
+const trustTarget = document.querySelector('#library-trust-target')
+const trustFile = document.querySelector('#library-trust-file')
+function syncTrustTargets() {
+  if (!trustPanel.open) return
+  const selected = trustTarget.value
+  trustTarget.replaceChildren(new Option('选择器官', ''))
+  for (const node of map.querySelectorAll('[data-board-organ][data-board-ready]')) {
+    if (!['lcd147', 'ee05', 'xiao-cam', 'sticky'].includes(node.dataset.boardKind)) continue
+    const id = node.dataset.boardOrgan
+    if (![...trustTarget.options].some(option => option.value === id))
+      trustTarget.add(new Option(id, id))
+  }
+  if ([...trustTarget.options].some(option => option.value === selected)) trustTarget.value = selected
+}
+trustPanel.addEventListener('toggle', syncTrustTargets)
+for (const button of trustPanel.querySelectorAll('[data-trust-action]')) {
+  button.addEventListener('click', async () => {
+    const action = button.dataset.trustAction
+    if (!trustTarget.value) {
+      libraryMessage.textContent = '请先选择器官'
+      return
+    }
+    try {
+      const request = await libraryRequest('trust-prepare', {organ_id:trustTarget.value, action,
+        item_id:null})
+      downloadLibraryJson(request, 'publisher-request.json')
+      libraryMessage.textContent = '请求已下载。请用 app_publish.py authorize 在所有者环境签名，再导入签名文件。'
+    } catch (error) {
+      libraryMessage.textContent = error.message
+    }
+  })
+}
+document.querySelector('#library-trust-import').addEventListener('click', () => trustFile.click())
+trustFile.addEventListener('change', async () => {
+  const file = trustFile.files?.[0]
+  trustFile.value = ''
+  if (!file) return
+  try {
+    if (file.size > 4096) throw new Error('所有者授权文件过大')
+    const permit = JSON.parse(await file.text())
+    const target = permit.challenge?.organ_id
+    if (!target || target !== trustTarget.value || permit.challenge.action !== 'revoke')
+      throw new Error('请选择这个器官对应的撤销确认单')
+    const result = await libraryRequest('trust-apply', {permit})
+    libraryMessage.textContent = result.publisher_fingerprint ?
+      `器官已授权 · ${result.publisher_fingerprint}` : '器官已撤销第三方发布者授权'
+  } catch (error) {
+    libraryMessage.textContent = error.message
+  }
+})
+
+libraryExport.addEventListener('click', async () => {
+  const release = selectedRelease
+  if (!release?.shareable) return
+  try {
+    const bundle = await libraryRequest('export', {item_id:release.id})
+    downloadLibraryJson(bundle, `${release.id}.spinalapp`)
+    libraryMessage.textContent = `${release.name} 分享包已导出`
+  } catch (error) {
+    libraryMessage.textContent = error.message
+  }
+})
+
+librarySearch.addEventListener('input', renderLibrary)
+document.querySelector('#library-close').addEventListener('click', () => {
+  wantedWarehouse = false
+  chooseRelease()
+  syncWarehouse()
+  map.querySelector('#warehouse-node')?.focus()
+})
+libraryCancel.addEventListener('click', () => {
+  libraryDialog.hidePopover()
+  chooseRelease()
+})
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || libraryBusy) return
+  if (libraryDialog.matches(':popover-open')) libraryDialog.hidePopover()
+  else if (wantedWarehouse) {
+    wantedWarehouse = false
+    syncWarehouse()
+  } else if (!selectedRelease) return
+  chooseRelease()
+  map.querySelector('#warehouse-node')?.focus()
+})
+libraryInstall.addEventListener('click', async () => {
+  if (!pendingInstall || libraryBusy) return
+  libraryBusy = true
+  libraryInstall.disabled = libraryCancel.disabled = true
+  libraryImpact.textContent = '正在写入器官，等待板端确认…'
+  deploymentTarget = pendingInstall.organ_id
+  drawDeployment()
+  try {
+    await libraryRequest('install', pendingInstall)
+    libraryDialog.hidePopover()
+    chooseRelease()
+    detail.textContent = '安装完成 · 板端已确认'
+    const target = [...map.querySelectorAll('[data-board-organ]')].find(node => node.dataset.boardOrgan === deploymentTarget)
+    if (target) {
+      map.querySelector('.node.selected')?.classList.remove('selected')
+      target.classList.add('selected')
+      selectedBoard = target.dataset.nodeId
+      target.focus()
+    }
+    deploymentTarget = undefined
+    await refreshBoardApps()
+    renderBoardApps()
+  } catch (error) {
+    libraryImpact.textContent = error.message
+  } finally {
+    deploymentTarget = undefined
+    map.querySelector('.deploying')?.classList.remove('deploying')
+    drawDeployment()
+    pendingInstall = undefined
+    libraryCancel.disabled = false
+    libraryBusy = false
+  }
+})
+
+async function loadLibrary() {
+  if (demoEnabled) return
+  try {
+    libraryApps = (await libraryRequest('list')).apps
+    renderLibrary()
+  } catch (error) {
+    libraryMessage.textContent = error.message
+  }
+}
+
+function draw(result) {
+  current = result
+  const compact = narrow.matches
+  const {nodes, links, componentCount} = collect(result)
+  const {positions, primary, bodies, height} = layout(nodes, links, compact)
+  const warehouseSpace = demoEnabled ? 0 : 85
+  if (warehouseSpace) for (const point of positions.values()) point.y += warehouseSpace
+  map.setAttribute('viewBox', `0 0 ${compact ? 780 : 1320} ${height + warehouseSpace}`)
+  map.replaceChildren()
+  for (const [id, members] of bodies) {
+    const points = members.map(member => positions.get(member))
+    const x = id === root ? 8 : Math.min(...points.map(point => point.x)) - (compact ? 46 : 65)
+    const y = Math.min(...points.map(point => point.y)) - (id === root ? 44 : 23)
+    const right = id === root ? positions.get(root).x + (compact ? 47 : 66) :
+      Math.max(...points.map(point => point.x)) + (members.length > 1 ? (compact ? 104 : 145) : (compact ? 49 : 68))
+    const bottom = Math.max(...points.map(point => point.y)) + (id === root ? 82 : 65)
+    element('rect', {x, y, width:right - x, height:bottom - y, rx:28, class:'body-boundary'})
+    if (id === root) element('text', {x:x + 16, y:y + 17, class:'body-label'}).textContent = 'Mac · 本机'
+  }
+  const spine = positions.get(root)
+  const axis = `M ${spine.x} ${spine.y - 102} C ${spine.x - 29} ${spine.y - 62}, ${spine.x + 18} ${spine.y + 49}, ${spine.x} ${spine.y + 105}`
+  element('path', {d:axis, fill:'none', stroke:'#254c42', 'stroke-width':18, 'stroke-linecap':'round'})
+  element('path', {d:axis, fill:'none', stroke:'#57836e', 'stroke-width':1.5})
+  const paths = new Map()
+  const drawnRoutes = new Map()
+  const betweenHosts = link => nodes.get(link.from).type === 'host' && nodes.get(link.to).type === 'host'
+  const routeKey = link => {
+    const pair = [link.from, link.to]
+    return JSON.stringify(betweenHosts(link) ? pair.sort() : pair)
+  }
+  const describe = link => [
+    nodes.get(link.from).name + ' → ' + nodes.get(link.to).name,
+    link.protocol, ({'serial-relay':'串口转发', gateway:'设备网关', capability:'能力网关', 'remote-sensor':'遥感适配器',
+      discovery:'主机发现', 'ganglion-probe':'神经节扫描', hid:'鼠标输入', 'device-adapter':'寄生适配'})[link.purpose],
+    link.local_interface && `Mac 出口 ${linkMedium(link) === "wifi" ? "Wi‑Fi" : "有线 LAN"} · ${link.local_interface}`,
+    link.source_interface && `源主机出口 ${linkMedium(link) === "wifi" ? "Wi‑Fi" : "有线 LAN"} · ${link.source_interface}`,
+    link.organ_id, labels[link.state],
+    link.evidence === 'preview' && link.state === 'verified' && '本次有效预览', link.endpoint
+  ].filter(Boolean).join(' · ')
+  for (const link of links) {
+    const key = routeKey(link)
+    if (!drawnRoutes.has(key)) drawnRoutes.set(key, new Map())
+    const media = drawnRoutes.get(key)
+    const medium = linkMedium(link)
+    const routeStyle = link.attachment === 'parasitic' ? medium + ' parasitic' : medium
+    if (!media.has(routeStyle)) media.set(routeStyle, [])
+    media.get(routeStyle).push(link)
+  }
+  for (const media of drawnRoutes.values()) {
+    for (const [medium, routes] of media) {
+      const bend = ([...media.keys()].indexOf(medium) - (media.size - 1) / 2) * 22
+      for (const item of routes) {
+        const from = positions.get(item.from), to = positions.get(item.to)
+        const side = betweenHosts(item) && Math.abs(from.x - to.x) < 100 ? (compact ? 58 : 100) : 0
+        paths.set(item, fiberPath(from, to, bend, side))
+      }
+      const visibleRoutes = routes.filter(item =>
+        item.protocol !== 'hosted' && (stateClass(item.state) === 'active' || item.state === 'detected'))
+      const link = visibleRoutes.find(item => primary.get(item.to) === item) ||
+        visibleRoutes.find(item => stateClass(item.state) === 'active') || visibleRoutes[0]
+      if (!link) continue
+      const state = stateClass(link.state)
+      const secondary = !betweenHosts(link) && primary.get(link.to) !== link
+      const path = paths.get(link)
+      const hit = element('path', {d:path, class:'fiber-hit', tabindex:0, role:'button',
+        'aria-label':'查看链路 · ' + nodes.get(link.from).name + ' 到 ' + nodes.get(link.to).name})
+      const fiber = element('path', {d:path, 'pointer-events':'none', 'data-from':link.from, 'data-to':link.to,
+        class:`fiber ${medium} ${state} ${secondary ? 'secondary' : ''} ${nodes.get(link.to).type === 'host' ? 'trunk' : ''}`})
+      const description = [...new Set(visibleRoutes.map(describe))].join('\n')
+      element('title', {}, fiber).textContent = description
+      element('title', {}, hit).textContent = description
+      const selectLink = () => {
+        map.querySelector('.fiber.selected')?.classList.remove('selected')
+        fiber.classList.add('selected')
+        showLinkDetails(visibleRoutes, nodes)
+      }
+      hit.addEventListener('click', selectLink)
+      hit.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          selectLink()
+        }
+      })
+      if (state === 'active' && !secondary) {
+        element('path', {d:path, pathLength:1, class:'pulse',
+          style:`--delay:${positions.get(link.from).depth * 480}ms`})
+      }
+    }
+  }
+  if (demoEnabled) {
+    demoSegments = videoRoute(result.devices, links).map(link => paths.get(link))
+    activityLayer = element('g', {class:'activity-layer', 'aria-hidden':'true'})
+    showActivity()
+  } else {
+    previewPositions = positions
+    previewGraph = links.map(link => ({...link, path:paths.get(link)}))
+    activityLayer = element('g', {class:'activity-layer', 'aria-hidden':'true'})
+    showPreviewRoute()
+  }
+  for (const [id, node] of nodes) {
+    const {x, y, depth, side} = positions.get(id)
+    const type = node.type || 'organ'
+    const radius = type === 'core' ? 31 : type === 'host' ? 17 : node.icon ? 14 : 6
+    const group = element('g', {class:`node ${type} ${stateClass(node.state)}`, tabindex:0, role:'button', 'data-node-id':id,
+      transform:`translate(${x} ${y})`, style:`--delay:${depth * 480}ms`,
+      'aria-label':[node.name, node.subtitle, labels[node.state]].filter(Boolean).join('，')})
+    const membrane = radius > 6
+      ? `M 0 ${-radius} C ${radius} ${-radius}, ${radius * 1.2} ${radius * .55}, ${radius * .45} ${radius * .86} C ${-radius * .45} ${radius * 1.26}, ${-radius * 1.14} ${radius * .3}, ${-radius * .86} ${-radius * .48} Q ${-radius * .62} ${-radius} 0 ${-radius} Z`
+      : null
+    if (!demoEnabled && id === 'component:hippocampus') {
+      group.setAttribute('aria-haspopup', 'dialog')
+      element('circle', {r:20,class:'orbit'}, group)
+      element('circle', {r:24,fill:'transparent'}, group)
+    }
+    if (membrane) element('path', {d:membrane,class:'membrane'},group)
+    else element('circle', {r:radius,class:'membrane'},group)
+    if (node.icon) {
+      element('path', {d:organIcons[node.icon], class:'organ-icon', transform:'translate(-10 -10) scale(.8333)',
+        'aria-hidden':'true'}, group)
+    } else {
+      element('circle', {r:radius * .37,class:'nucleus'},group)
+    }
+    if (node.parasitic) {
+      const badge = element('g', {class:'parasitic-badge', transform:`translate(${-radius * .66} ${-radius * .66})`,
+        'aria-label':'板端寄生适配器已验证'}, group)
+      element('circle', {r:8}, badge)
+      element('path', {d:'M -4 2 C -4 -3 1 -3 1 0 C 1 3 4 3 4 -2 M -4 2 L -4 4 M 4 -2 L 4 -4'}, badge)
+      element('title', {}, badge).textContent = '寄生适配 · 运行在器官本机'
+    }
+    const below = type === 'core' || type === 'host'
+    const labelX = below ? 0 : side * (radius + 12)
+    const anchor = below ? 'middle' : side === -1 ? 'end' : 'start'
+    const labelY = below ? radius + 21 : -2
+    const nameLimit = compact ? 14 : 24
+    const name = node.name.length > nameLimit ? node.name.slice(0, nameLimit - 1) + '…' : node.name
+    element('text', {x:labelX,y:labelY,'text-anchor':anchor,class:'name'},group).textContent = name
+    const subtitle = [node.foreign && "异体器官", node.parasitic && "寄生适配", node.subtitle || labels[node.state], node.firmwareVersion && `v${node.firmwareVersion}`,
+      node.alignment === 'mismatch' && '协议未对齐'].filter(Boolean).join(' · ')
+    const board = !demoEnabled && result.devices.find(device =>
+      ['lcd147', 'ee05', 'xiao-cam', 'sticky'].includes(device.kind) &&
+      (device.node_id || device.identity) === id && device.identity.startsWith('organ:'))
+    if (board) {
+      group.dataset.boardOrgan = board.identity.slice('organ:'.length)
+      group.dataset.boardKind = board.kind
+      group.dataset.boardName = node.name
+      if (board.state === 'ready') {
+        group.dataset.boardReady = 'true'
+        group.addEventListener('dragover', event => {
+          if (!event.dataTransfer.types.includes('application/x-spinal-app')) return
+          if (!selectedRelease || selectedRelease.kind !== board.kind) return
+          event.preventDefault()
+          event.dataTransfer.dropEffect = 'copy'
+          group.classList.add('drag-over')
+        })
+        group.addEventListener('dragleave', () => group.classList.remove('drag-over'))
+        group.addEventListener('drop', event => {
+          event.preventDefault()
+          group.classList.remove('drag-over')
+          const app = libraryApps.find(item => item.id === event.dataTransfer.getData('application/x-spinal-app'))
+          if (app) checkRelease(app, {id:group.dataset.boardOrgan, name:node.name}, group)
+        })
+      }
+    }
+    if (subtitle || board) element('text', {x:labelX,y:labelY + 16,'text-anchor':anchor,class:'subtitle'},group).textContent = subtitle
+    if (board) element('text', {x:labelX,y:labelY + 32,'text-anchor':anchor,class:'fit-note'},group)
+    element('title', {}, group).textContent = node.name
+    function select() {
+      if (!demoEnabled && id === 'component:hippocampus') {
+        import('./hippocampus.mjs').then(view => view.openHippocampus()).catch(() => {
+          status.textContent = '海马体视图未加载，请检查本机脊髓服务后重试。'
+        })
+        return
+      }
+      if (selectedRelease && board) {
+        checkRelease(selectedRelease, {id:group.dataset.boardOrgan, name:node.name}, group)
+        return
+      }
+      map.querySelector('.fiber.selected')?.classList.remove('selected')
+      map.querySelector('.node.selected')?.classList.remove('selected')
+      const hasApps = board || id === previewHost
+      selectedBoard = hasApps && selectedBoard !== id ? id : undefined
+      if (!hasApps || selectedBoard) group.classList.add('selected')
+      if (!demoEnabled) renderBoardApps()
+      const incoming = [...new Set(links.filter(link => link.to === id ||
+        (link.from === id && betweenHosts(link))).map(describe))]
+      const protocol = node.protocolVersion
+        ? `${node.ganglionId ? "神经节协议" : "板端协议"} ${node.protocolVersion} / 脊髓 ${result.spinal_protocol_version}`
+        : node.foreign ? '设备协议版本未报告' : node.alignment === 'unknown' ? '板端协议版本待确认' : ''
+      detail.textContent = [node.name, protocol, labels[node.state], node.firmwareVersion && `固件 v${node.firmwareVersion}`, node.adapterVersion && `${node.ganglionId ? "代理" : "适配器"} v${node.adapterVersion}`, node.hardwareId, ...(node.aliases || []),
+        node.displayOwner, ...(node.services || []).map(service => service.id + ' · ' +
+          (service.listening === true ? '监听中' : service.listening === false ? '未监听' : '未知')), ...incoming].filter(Boolean).join('  /  ')
+    }
+    if (selectedBoard === id && (board || id === previewHost)) group.classList.add('selected')
+    group.addEventListener('click', select)
+    group.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        select()
+      }
+    })
+  }
+  showPreviewRoute()
+  if (!demoEnabled) {
+    deploymentLayer = element('g', {'aria-hidden':'true'})
+    const warehouse = {x:spine.x, y:34}
+    element('path', {d:fiberPath(warehouse, spine), class:'warehouse-tether', 'aria-hidden':'true'})
+    const hub = element('g', {id:'warehouse-node', class:'node warehouse', role:'button', tabindex:0,
+      'aria-label':'应用仓', 'aria-controls':'app-library', 'data-x':warehouse.x, 'data-y':warehouse.y,
+      transform:`translate(${warehouse.x} ${warehouse.y})`})
+    element('rect', {x:-23,y:-23,width:101,height:46,fill:'transparent','aria-hidden':'true'}, hub)
+    element('circle', {r:20,class:'membrane'}, hub)
+    element('path', {d:'M -11 -5 L 0 -11 L 11 -5 L 11 7 L 0 13 L -11 7 Z M -11 -5 L 0 1 L 11 -5 M 0 1 V 13 M -5 -8 L 5 -2',class:'organ-icon'}, hub)
+    element('text', {x:29,y:5,class:'name'},hub).textContent = '应用仓'
+    activateWithKeyboard(hub, () => {
+      wantedWarehouse = !wantedWarehouse
+      if (!wantedWarehouse) chooseRelease()
+      syncWarehouse()
+    })
+    drawDeployment()
+    syncWarehouse()
+    syncTrustTargets()
+    if (selectedRelease) checkTargets(selectedRelease)
+    appOrbit = element('g', {class:'app-orbit', 'aria-label':'器官与宿主 App'})
+    renderBoardApps()
+    highlightTargets()
+  }
+  return nodes.size - 1 - result.topology.hosts.length - componentCount
+}
+
+const snapshotKey = 'spinal.nervous-system.snapshot.v2.__SPINAL_PROFILE_CACHE_KEY__'
+
+function showSnapshot(result, cached) {
+  const count = draw(result)
+  showSetupCandidates(result, cached)
+  refreshBoardApps()
+  const scannedAt = new Date(result.finished_at)
+  const time = Number.isNaN(scannedAt.getTime()) ? '' :
+    ' · ' + scannedAt.toLocaleString('zh-CN', {hour12:false})
+  const protocol = result.spinal_protocol_version ? ` · 脊髓协议 ${result.spinal_protocol_version}` : ''
+  status.textContent = `${cached ? '上次扫描（缓存）' : '已扫描'}${time} · ${result.topology.hosts.length} 个远端主机 · ${count} 个器官或已检测设备${protocol}`
+}
+
+draw(empty)
+try {
+  const saved = JSON.parse(localStorage.getItem(snapshotKey))
+  if (saved) showSnapshot(saved, true)
+} catch {
+  draw(empty)
+}
+narrow.addEventListener('change', () => draw(current))
+document.querySelector('#viewport').addEventListener('scroll', syncWarehouse, {passive:true})
+window.addEventListener('resize', syncWarehouse)
+window.addEventListener('scroll', syncWarehouse, {passive:true})
+button.addEventListener('click', async () => {
+  button.disabled = true
+  detail.textContent = ''
+  map.classList.add('scanning')
+  status.textContent = '正在探测已登记链路…'
+  try {
+    const response = await fetch('./scan', {method:'POST', headers:{'X-Spinal-Scan':'1'}})
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.error || '扫描失败')
+    showSnapshot(result, false)
+    try {
+      localStorage.setItem(snapshotKey, JSON.stringify(result))
+    } catch {
+      status.textContent += ' · 浏览器未能保存本次扫描'
+    }
+  } catch (error) {
+    if (current !== empty) {
+      showSnapshot(current, true)
+      status.textContent += ' · 本次扫描失败：' + error.message
+    } else {
+      status.textContent = error.message
+    }
+  } finally {
+    map.classList.remove('scanning')
+    button.disabled = false
+  }
+})
+if (!demoEnabled) {
+  refreshUsbSetup()
+  refreshFirstInstallProgress()
+  setInterval(refreshUsbSetup, 2500)
+  setInterval(refreshFirstInstallProgress, 3000)
+  loadLibrary()
+  refreshPreview()
+  setInterval(refreshPreview, 3500)
+  setInterval(refreshBoardApps, 5000)
+  document.addEventListener('visibilitychange', () => {
+    refreshUsbSetup()
+    refreshFirstInstallProgress()
+    refreshPreview()
+    refreshBoardApps()
+  })
+}
+</script>
+</html>

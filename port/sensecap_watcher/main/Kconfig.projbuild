@@ -1,0 +1,18 @@
+menu "Body Watcher lens"
+    config BODY_WATCHER_LENS_ENABLE
+        bool "Use Watcher as an offline camera lens"
+        default n
+        help
+            Use the Wi-Fi station for the LCD147 camera hotspot and keep the
+            Body transport available over USB. This profile owns the Himax stream.
+endmenu
+
+config BODY_WATCHER_HOME_VOICE_ENABLE
+    bool "Standalone Home AI voice and manual Wi-Fi provisioning"
+    depends on !BODY_WATCHER_LENS_ENABLE
+    default n
+
+config BODY_WATCHER_REMOTE_OTA
+    bool "Pull signed OTA updates in standalone Home AI mode"
+    depends on BODY_WATCHER_HOME_VOICE_ENABLE
+    default n

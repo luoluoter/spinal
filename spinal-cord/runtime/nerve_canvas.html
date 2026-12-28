@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>脊髓 · Canvas 神经图</title>
+<style>
+:root{color-scheme:dark;--ink:#e3f4e9;--dim:#9ab5ac;--signal:#adf4cc;--line:#29443e;font:14px system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#0a1418;color:var(--ink)}
+header{display:flex;align-items:center;gap:1rem;padding:1rem clamp(1rem,3vw,2.5rem);border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0}h1{font-size:clamp(1.1rem,2.7vw,1.65rem);letter-spacing:.06em}
+button,select{font:inherit;color:inherit;background:#172a2b;border:1px solid #426459;border-radius:.6rem;padding:.58rem .75rem;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--signal)}button:disabled{cursor:progress;opacity:.65}
+header a{color:var(--dim);margin-left:auto;text-decoration:none}header a:hover{color:var(--ink)}
+#scan{background:var(--signal);color:#102921;border-color:var(--signal);font-weight:700}
+main{min-height:calc(100svh - 66px);display:grid;grid-template-columns:minmax(0,1fr) 292px}
+.stage{position:relative;height:calc(100svh - 66px);min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 35% 50%,#183b35,#0d2228 55%,#0a151a)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.toolbar,.legend,#status{position:absolute;background:#102326ed;border:1px solid var(--line);border-radius:.65rem}
+.toolbar{right:1rem;bottom:1rem;display:flex;gap:.3rem;padding:.3rem}
+.toolbar button{padding:.35rem .6rem;min-width:2.5rem}
+.legend{left:1rem;bottom:1rem;padding:.6rem .75rem;display:flex;flex-wrap:wrap;gap:.55rem .85rem;max-width:calc(100% - 11rem);font-size:.75rem;color:var(--dim)}
+.legend span{display:inline-flex;align-items:center;gap:.27rem}.legend i{width:12px;height:2px;background:var(--tone)}
+#status{left:1rem;top:1rem;max-width:calc(100% - 2rem);padding:.5rem .7rem;color:var(--dim);font-size:.8rem}
+aside{padding:1.3rem 1rem;border-left:1px solid var(--line);background:#102024;overflow-wrap:anywhere}
+#mobile-organs[hidden]{display:none}#mobile-organs:not([hidden]){margin-bottom:1rem}
+#inspector h2{font-size:1.2rem;margin-bottom:.55rem}#inspector p{line-height:1.6;color:var(--dim)}
+dl{margin:1rem 0;display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.7rem .4rem}
+dt{color:var(--dim)}dd{margin:0}.links{display:grid;gap:.45rem}.links button{text-align:left}
+#wiring{margin-top:1.35rem;border-top:1px solid var(--line);padding-top:1rem}
+#wiring h2{font-size:1rem;margin:0 0 .5rem}#wiring p{font-size:.82rem;line-height:1.55;color:var(--dim)}
+.wire-card{padding:.65rem;border:1px solid var(--line);border-radius:.65rem;margin:.55rem 0}
+.wire-card button{width:100%;text-align:left}.wire-card p{margin:.45rem 0 0}
+@media(max-width:540px){
+  .toolbar{top:1rem;bottom:auto}.legend{max-width:calc(100% - 2rem)}
+  #status{max-width:calc(100% - 12rem)}
+}
+@media(max-width:720px){main{display:block}.stage{height:65svh;min-height:360px}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+<header><h1>神经链路 <small style="font-size:.62em;color:var(--dim)">Canvas</small></h1><a href="../">SVG 版</a><button id="scan" type="button">扫描链路</button></header>
+<main>
+<section class="stage" aria-label="神经拓扑画布">
+  <canvas id="map" tabindex="0" aria-label="拖动平移，滚轮缩放，点击查看详情；键盘方向键切换器官"></canvas>
+  <output id="status" aria-live="polite">等待扫描</output>
+  <div class="legend" aria-label="轨道与链路图例">
+    <span style="--tone:#a7edc5"><i></i>本体硬件</span><span style="--tone:#91b6e8"><i></i>本地进程</span>
+    <span style="--tone:#e4b87a"><i></i>对外服务</span><span style="--tone:#ff9e63"><i></i>备用未用</span>
+    <span style="--tone:#79e4cf"><i></i>Wi‑Fi</span><span style="--tone:#b2a1ef"><i></i>BLE</span>
+    <span style="--tone:#86baff"><i></i>USB</span><span style="--tone:#edc083"><i></i>LAN</span>
+    <span style="--tone:#d8aafa"><i></i>寄生适配</span><span style="--tone:#667c7a"><i></i>待验证</span>
+  </div>
+  <div class="toolbar" aria-label="视图控制">
+    <button id="out" aria-label="缩小">−</button><button id="in" aria-label="放大">+</button><button id="fit">适应</button>
+  </div>
+</section>
+<aside>
+  <section id="mobile-organs" class="links" aria-label="手机器官" hidden></section>
+  <section id="inspector"><h2>链路详情</h2><p>点选一个器官或连线。</p></section>
+  <section aria-label="实时交换"><h2>实时交换</h2><p id="exchange" aria-live="polite">等待脊髓指令</p><button id="read-ee05" type="button" hidden>读 EE05 状态</button></section>
+  <section id="wiring" aria-label="怎么接线"><h2>怎么接线</h2><p>扫描后查看接线和可调整的位置。</p></section>
+</aside>
+</main>
+<script>
+const canvas = document.querySelector('#map'), ctx = canvas.getContext('2d');
+const scan = document.querySelector('#scan'), status = document.querySelector('#status');
+const inspector = document.querySelector('#inspector');
+const wiring = document.querySelector('#wiring');
+const root = 'spinal-cord', cache = 'spinal.canvas.snapshot.v1';
+const organIcons = {
+  vision: 'M2 12s3.7-6 10-6 10 6 10 6-3.7 6-10 6-10-6-10-6Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  hearing: 'M5 10a7 7 0 1 1 14 0c0 4-2 5-4 7-1.3 1.3-1.2 4-4 4-2 0-3-1.5-3-3 M9 10a3 3 0 1 1 6 0c0 2-2 2.5-3 4l-.7 1.3',
+  voice: 'M2 12c3-1 5.2-4 8-4l2 1 2-1c2.8 0 5 3 8 4-2.8 2.7-5.8 4.5-10 4.5S4.8 14.7 2 12Z M3 12h18',
+  thinking: 'M12 5C11 1.5 6 2 6 6a4 4 0 0 0-2 6 4 4 0 0 0 2 6c0 4 5 5 6 1 1 4 6 3 6-1a4 4 0 0 0 2-6 4 4 0 0 0-2-6c0-4-5-4.5-6-1Zm0 0v14 M6 6c0 2 1 3 3 3m9-3c0 2-1 3-3 3M6 18c0-2 1-3 3-3m9 3c0-2-1-3-3-3',
+  display: 'M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M8 22h8m-4-4v4 M5 14l4-5 4 4 3-2 3 3',
+  memory: 'M19 7c-1.5-3.5-6.3-4.7-10-2.5-3.8 2.3-4.5 7-2.2 10.5 1.8 2.8 6 3.3 8.5 1.3 1.8-1.5 1.8-4.3.2-5.7-1.4-1.2-3.9-.8-4.5.7-.5 1.2.2 2.6 1.5 2.8m-4 3.2c2.1 3 6.3 4 10 2.5',
+  peripheral: 'M9 3H5v4m10-4h4v4m0 10v4h-4M5 17v4h4 M8 8h8v8H8z',
+}
+
+function iconFor(kind, capabilities = []) {
+  const ids = capabilities.map(capability => capability.id || '')
+  if (['xiao-cam', 'recamera', 'mac-camera', 'sensecap-watcher'].includes(kind) ||
+      ids.some(id => id.startsWith('camera.') || id === 'vision.observe@1')) return 'vision'
+  if (ids.includes('speech.synthesize@1')) return 'voice'
+  if (ids.some(id => /^(speech|vision|image|text|llm)\./.test(id))) return 'thinking'
+  if (kind === 'mac-microphone' || ids.includes('audio.record@1')) return 'hearing'
+  if (kind === 'mac-speaker' || ids.includes('audio.play@1')) return 'voice'
+  if (['lcd147', 'ee05', 'sticky'].includes(kind) || ids.some(id => id.startsWith('display.'))) return 'display'
+  return 'peripheral'
+}
+
+const iconPaths = Object.fromEntries(Object.entries(organIcons).map(([name, path]) => [name, new Path2D(path)]));
+const shades = {wifi:'#79e4cf',ble:'#b2a1ef',usb:'#86baff',lan:'#edc083',local:'#90c1ac'};
+const labels = {ready:'可用',verified:'已核验',reachable:'可达',detected:'已检测',offline:'离线',unavailable:'未响应',pending:'待验证',configured:'已配置'};
+const active = state => ['ready','verified','reachable'].includes(state);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let nodes = new Map(), links = [], zoom = 1, ox = 0, oy = 0, selected = null, pending = false;
+let width, height, pixel, bounds, drag = null;
+let bodies = [];
+function renderSoon(){if (!pending){pending=true;requestAnimationFrame(draw);}}
+function medium(edge){
+  if (edge.attachment==='parasitic') return 'parasitic';
+  if (edge.transport_medium) return edge.transport_medium;
+  const value = edge.protocol || '';
+  if (/wi[-‑ ]?fi/i.test(value)) return 'wifi';
+  if (/\bble\b|bluetooth/i.test(value)) return 'ble';
+  if (/usb/i.test(value)) return 'usb';
+  if (/ethernet|\blan\b/i.test(value)) return 'lan';
+  return 'local';
+}
+function observedLanSegments(edges){
+  const segments=new Map();
+  const ipv4=value=>value.split('.').reduce((result,part)=>result*256+Number(part),0);
+  for(const edge of edges){
+    if(edge.transport_medium!=='lan' || !edge.medium_evidence || !active(edge.state) ||
+       !nodes.has(edge.from) || !nodes.has(edge.to)) continue;
+    const match=/^(\d+(?:\.\d+){3})\/(\d+)$/.exec(edge.source_network||'');
+    if(!match || !/^\d+(?:\.\d+){3}$/.test(edge.target_address||'')) continue;
+    const bits=Number(match[2]);
+    if(bits<1 || bits>32) continue;
+    const size=2**(32-bits);
+    if(Math.floor(ipv4(match[1])/size)!==Math.floor(ipv4(edge.target_address)/size)) continue;
+    const address=edge.source_network;
+    if(!segments.has(address))segments.set(address,{id:'lan:'+address,name:'有线局域网',
+      address,kind:'lan-star',state:'observed',members:new Set()});
+    const {members}=segments.get(address);
+    members.add(edge.from);members.add(edge.to);
+  }
+  return [...segments.values()];
+}
+const memoryId = 'component:hippocampus';
+const onlyMemory = () => !window.bodyMobileCanvas && nodes.size===2 && nodes.has(memoryId);
+function ingest(data) {
+  const components = [...(data.topology.components || [])];
+  if(!window.bodyMobileCanvas && !components.some(item => item.id === memoryId))
+    components.push({id:memoryId, name:'海马体', kind:'signal-history', parent:root, state:'configured'});
+  nodes = new Map([[root,{id:root,name:'脊髓',kind:'core',state:'verified'}]]);
+  for (const item of data.topology.hosts || [])
+    nodes.set(item.id,{...item,kind:'host',state:item.state||'configured'});
+  for (const item of components)
+    nodes.set(item.id,{...item,state:item.state || 'verified'});
+  for (const item of data.capability_organs || []) if (!item.hide_topology_node)
+    nodes.set('organ:'+item.organ_id,{...item,id:'organ:'+item.organ_id,kind:'organ',capabilitySpecs:item.capabilities || []});
+  for (const item of data.devices || []) {
+    const id = item.node_id || item.identity;
+    if (id && item.binding_state !== 'unbound'){
+      const component=nodes.get(id);
+      nodes.set(id,{...component,...item,id});
+      if(component?.kind==='mobile-service'){
+        const service=nodes.get(id);
+        service.kind=component.kind;
+        service.name=component.name;
+      }
+    }
+  }
+  const projectedLinks = (data.topology.links || [])
+    .flatMap(link => {
+      const named = (link.services || []).filter(service => service.adapter_id);
+      const remaining = (link.services || []).filter(service => !service.adapter_id);
+      if (!named.length) return [link];
+      const routes = named.map(service => ({
+        ...link,to:service.adapter_id,state:service.state,endpoint:service.endpoint,
+        purpose:'remote-sensor',services:[service],organ_id:service.organ_id,
+      }));
+      if (remaining.length) routes.push({...link,services:remaining});
+      return routes;
+    })
+  const gatewayRoutes=(data.topology.links||[]).filter(edge=>
+    edge.from===root && nodes.get(edge.to)?.kind==='host' &&
+    edge.medium_evidence==='local-route' && edge.route_gateway);
+  const gateways=new Set(gatewayRoutes.map(edge=>edge.route_gateway));
+  const address=gateways.size===1?gateways.values().next().value:null;
+  const router=address?{id:'router:'+address,name:'网络网关',address,kind:'router',state:'observed',
+    members:new Set([root,...gatewayRoutes.map(edge=>edge.to)])}:null;
+  const observedLinks = projectedLinks.filter(edge =>
+    nodes.has(edge.from) && nodes.has(edge.to) && edge.protocol !== 'unbound');
+  links = observedLinks.filter(edge => edge.protocol !== 'hosted').map((edge,index)=>({...edge,index}));
+  for (const component of components) {
+    if (component.kind!=='mobile-service' && component.parent && nodes.has(component.parent) && !links.some(edge => edge.to === component.id))
+      links.push({from:component.parent,to:component.id,protocol:'进程内',state:component.state || 'verified',index:links.length});
+  }
+  for (const edge of links)
+    if (nodes.get(edge.to).kind === 'host' && active(edge.state)) nodes.get(edge.to).state = 'verified';
+  const lanSegments=observedLanSegments(data.topology.links||[]);
+  layout(observedLinks,router,lanSegments);
+  selected=null;show(null);fit();showWiring(router,gatewayRoutes,lanSegments);
+  document.querySelector('#read-ee05').hidden=!ee05ProbeTarget();
+  const mobileOrgans=document.querySelector('#mobile-organs');
+  mobileOrgans.replaceChildren();
+  for(const node of nodes.values()){
+    if(node.kind!=='host' || node.role!=='mobile')continue;
+    const button=document.createElement('button');
+    button.textContent=node.name+' · '+(node.state==='ready'?'在线':'离线');
+    button.onclick=()=>show(node);
+    mobileOrgans.append(button);
+  }
+  mobileOrgans.hidden=!mobileOrgans.childElementCount;
+}
+let orbits;
+function layout(observations,router,lanSegments){
+  bodies = [];
+  const owner = new Map([[root,root]]);
+  const hosts = [...nodes.values()].filter(node => node.kind === 'host');
+  for(const host of hosts) owner.set(host.id,host.id);
+  for(const node of nodes.values()){
+    if(node.parent === root || node.origin === 'host' || node.id.startsWith('organ:mac-'))
+      owner.set(node.id,root);
+    const host = node.host_node || node.parent;
+    if(host && nodes.get(host)?.kind === 'host')
+      owner.set(node.id,host);
+  }
+  for(const edge of observations){
+    const target = nodes.get(edge.to);
+    const capabilities = (target?.capabilitySpecs || []).map(item => item.id);
+    const hardwareControl = capabilities.some(id =>
+      ['power.battery@1','device.settings@1','gpio.read@1'].includes(id) || /^(display|input|camera)\./.test(id));
+    const process = target?.kind === 'organ' && !hardwareControl &&
+      capabilities.some(id => /^(speech|vision|image|text|llm)\./.test(id));
+    if(edge.protocol === 'hosted' && nodes.get(edge.from)?.kind === 'host' && process && !owner.has(edge.to))
+      owner.set(edge.to,edge.from);
+    if(edge.from===root && /^(进程内|AVFoundation|Core Audio|本机推理)$/i.test(edge.protocol) &&
+       !owner.has(edge.to)) owner.set(edge.to,root);
+  }
+  const members = id => [...nodes.values()].filter(node => owner.get(node.id)===id && node.id!==id);
+  const turn=2*Math.PI;
+  const sectors=[nodes.get(root),...hosts.sort((a,b)=>a.id.localeCompare(b.id))];
+  const sectorAngle=index=>Math.PI+turn*index/sectors.length;
+  const angleById=new Map(sectors.map((node,index)=>[node.id,sectorAngle(index)]));
+  const externals=new Map(sectors.map(node=>[node.id,[]]));
+  for(const edge of links) edge.secondary=false;
+  for(const node of nodes.values()){
+    if(owner.has(node.id)) continue;
+    const incoming=links.filter(edge=>edge.to===node.id && owner.has(edge.from));
+    const primary=incoming.find(edge=>active(edge.state))||incoming[0];
+    externals.get(primary?owner.get(primary.from):root).push({node,primary});
+    for(const edge of incoming) if(edge!==primary) edge.secondary=true;
+  }
+  const trackColors=['#a7edc5','#91b6e8','#e4b87a'];
+  const trackFor=node=>{
+    if(node.kind==='mobile-service')return 2;
+    const ingress=links.find(edge=>edge.to===node.id && edge.purpose==='remote-sensor');
+    if(ingress) return 2;
+    if(/^(AVFoundation|Core Audio)$/i.test(node.transport||'')) return 0;
+    return 1;
+  };
+  const clusterById=new Map(sectors.map(anchor=>{
+    const tracks=trackColors.map(color=>({color,radius:0,nodes:[]}));
+    for(const node of members(anchor.id)) tracks[trackFor(node)].nodes.push(node);
+    let radius=anchor.id===root && onlyMemory() ? 98 : 72;
+    for(const track of tracks){
+      if(!track.nodes.length) continue;
+      radius=Math.max(radius,Math.ceil(160*track.nodes.length/turn));
+      track.radius=radius;
+      radius+=78;
+    }
+    return [anchor.id,{tracks,radius:radius+14}];
+  }));
+  for(const node of nodes.values()){
+    if(node.kind!=='remote-sensor-adapter') continue;
+    const ingress=links.find(edge=>edge.to===node.id && edge.purpose==='remote-sensor');
+    const organ=ingress?.organ_id;
+    const aliases=new Set([organ?'organ:'+organ:null]);
+    for(const edge of links) if(aliases.has(edge.alias)) aliases.add(edge.to);
+    node.standby=Boolean(ingress && !active(ingress.state) && links.some(edge=>
+      edge.from===root && edge.purpose==='device' && aliases.has(edge.to) && active(edge.state)));
+  }
+  const macRadius=clusterById.get(root).radius;
+  const bodyRadius=Math.max(0,...hosts.map(host=>clusterById.get(host.id).radius));
+  const separation=Math.sin(Math.PI/Math.max(2,sectors.length));
+  const largestBody=Math.max(macRadius,bodyRadius);
+  const inner=Math.ceil(router?Math.max(largestBody+100,(largestBody+35)/separation):
+    Math.max(macRadius+bodyRadius+28,bodyRadius*2+28,(bodyRadius+22)/separation));
+  const maxDevices=Math.max(0,...[...externals.values()].map(group=>group.length));
+  const sectorWidth=turn/sectors.length;
+  const outer=Math.ceil(Math.max(inner+largestBody+156,185*maxDevices/(sectorWidth*.76)));
+  const center=outer+105;
+  const polar=(radius,angle)=>({x:center+radius*Math.cos(angle),y:center+radius*Math.sin(angle)});
+  for(const anchor of sectors){
+    const {tracks,radius}=clusterById.get(anchor.id);
+    const angle=angleById.get(anchor.id);
+    const position=router?polar(inner+(router.members.has(anchor.id)?0:64),angle):
+      anchor.id===root?{x:center,y:center}:polar(inner,angle);
+    Object.assign(anchor,position);
+    bodies.push({x:position.x-radius,y:position.y-radius,width:radius*2,height:radius*2,
+                 id:anchor.id,name:anchor.id===root?'Mac · 本机':anchor.name||anchor.id,radius,tracks});
+    tracks.forEach((track,level)=>track.nodes.forEach((node,index)=>{
+      const portAngle=anchor.id===root?-Math.PI/2:angle+Math.PI;
+      const theta=node.id===memoryId && onlyMemory()
+        ? -.15*Math.PI : portAngle+(level%2)*.55+turn*index/track.nodes.length;
+      node.x=position.x+track.radius*Math.cos(theta);
+      node.y=position.y+track.radius*Math.sin(theta);
+    }));
+    const group=externals.get(anchor.id);
+    const tangent=({primary})=>{
+      const source=primary?nodes.get(primary.from):anchor;
+      return -(source.x-center)*Math.sin(angle)+(source.y-center)*Math.cos(angle);
+    };
+    group.sort((a,b)=>tangent(a)-tangent(b)||a.node.id.localeCompare(b.node.id));
+    const pitch=hosts.length?Math.min(sectorWidth*.76/Math.max(1,group.length),190/outer):turn/Math.max(1,group.length);
+    group.forEach(({node},index)=>Object.assign(node,polar(outer,
+      angle+(index-(group.length-1)/2)*pitch)));
+  }
+  if(router){
+    Object.assign(router,{x:center,y:center});
+    nodes.set(router.id,router);
+  }
+  lanSegments.forEach((segment,index)=>{
+    const members=[...segment.members].map(id=>nodes.get(id));
+    segment.x=members.reduce((sum,node)=>sum+node.x,0)/members.length;
+    segment.y=members.reduce((sum,node)=>sum+node.y,0)/members.length+index*74;
+    if(router && Math.hypot(segment.x-center,segment.y-center)<110)segment.y+=120;
+    nodes.set(segment.id,segment);
+  });
+  orbits={center,radii:[...(hosts.length||router?[inner]:[]),...(maxDevices?[outer]:[])]};
+  const groups=new Map();
+  for(const edge of links){
+    const key=[edge.from,edge.to].sort().join('|');
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(edge);
+  }
+  for(const group of groups.values())group.forEach((edge,index)=>edge.bend=(index-(group.length-1)/2)*40);
+  for(const edge of links){
+    const a=owner.get(edge.from), b=owner.get(edge.to);
+    edge.crossBody=Boolean(a&&b&&a!==b);
+  }
+  bounds={w:center*2,h:center*2};
+
+}
+function resize(){
+  const box=canvas.getBoundingClientRect(); width=box.width;height=box.height;pixel=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(width*pixel);canvas.height=Math.round(height*pixel);fit();
+}
+function fit(){
+  if(!bounds||!width||!height)return;
+  zoom=Math.min((width-30)/bounds.w,(height-110)/bounds.h,1.25);
+  if(onlyMemory())
+    zoom=Math.min(width/300,(height-90)/240,1.35);
+  ox=(width-bounds.w*zoom)/2;oy=(height-bounds.h*zoom)/2;renderSoon();
+}
+function scale(factor,x=width/2,y=height/2){
+  const next=Math.max(.13,Math.min(3,zoom*factor));
+  ox=x-(x-ox)*next/zoom;oy=y-(y-oy)*next/zoom;zoom=next;renderSoon();
+}
+function curve(edge){
+  const from=nodes.get(edge.from),to=nodes.get(edge.to);
+  const dx=to.x-from.x,dy=to.y-from.y;
+  const length=Math.hypot(dx,dy)||1, ux=dx/length,uy=dy/length;
+  const radius=node=>node.id===root?24:node.kind==='host'?17:13;
+  const a={x:from.x+ux*radius(from),y:from.y+uy*radius(from)};
+  const b={x:to.x-ux*radius(to),y:to.y-uy*radius(to)};
+  const crossBodyBend=edge.crossBody && from.id!==root && to.id!==root ? Math.min(95,length*.19) : 0;
+  const bend=(edge.from<edge.to?1:-1)*(edge.bend+crossBodyBend);
+  return [a,{x:a.x+dx*.30-uy*bend,y:a.y+dy*.30+ux*bend},
+            {x:b.x-dx*.30-uy*bend,y:b.y-dy*.30+ux*bend},b];
+
+}
+function point(points,t){
+  const a=1-t, weights=[a*a*a,3*a*a*t,3*a*t*t,t*t*t];
+  return {x:points.reduce((s,p,i)=>s+p.x*weights[i],0),y:points.reduce((s,p,i)=>s+p.y*weights[i],0)};
+}
+const traffic=new Map();
+let activitySequence=null;
+let appSatellites=[],appRoute=[],appFocus=null;
+function focusedBody(body){
+  return selected?.id===body.id || selected?.members?.has(body.id);
+}
+function visibleEdge(edge){
+  return traffic.has(edge) || selected===edge || appRoute.includes(edge) ||
+    Boolean(selected?.id && (selected.id===edge.from || selected.id===edge.to) &&
+      (selected.id===root || selected.kind==='host' || medium(edge)==='local') &&
+      (medium(edge)==='local' || nodes.get(edge.to)?.parent===selected.id));
+}
+async function loadAppSatellites(node){
+  const focus={node};appFocus=focus;
+  const organ=node.id.replace(/^organ:/,'');
+  const read=async(path,header)=>{
+    const response=await fetch('../'+path,{method:'POST',headers:{[header]:'1'}});
+    return response.ok?response.json():null;
+  };
+  const boardKinds=['lcd147','ee05','xiao-cam','sticky','sensecap-watcher'];
+  const [board,preview]=await Promise.allSettled([
+    boardKinds.includes(node.kind)?read('board-apps/'+encodeURIComponent(organ),'X-Spinal-Board-Apps'):null,
+    read('preview/status','X-Spinal-Preview'),
+  ]);
+  if(appFocus!==focus)return;
+  const state=board.value;
+  const apps=(state?.apps||[]).map(app=>({...app,running:app.id===state.active_app}));
+  if(state?.active_app && !apps.some(app=>app.id===state.active_app))apps.push({id:state.active_app,running:true});
+  const stream=preview.value;
+  if(stream?.active && stream.route?.includes(node.id)){
+    apps.push({id:stream.active_app||'图传',running:true,brain:true});
+    for(let i=1;i<stream.route.length;i++){
+      const from=stream.route[i-1],to=stream.route[i];
+      if(!nodes.has(from)||!nodes.has(to))continue;
+      const edge=links.find(link=>link.from===from&&link.to===to)||
+        links.find(link=>link.to===from&&link.from===to);
+      appRoute.push(edge||{from,to,protocol:'App 数据路径',state:'verified',bend:0});
+    }
+  }
+  appSatellites=apps.map((app,index)=>{
+    const ring=Math.max(68,apps.length*18);
+    const angle=-Math.PI/2+2*Math.PI*index/apps.length;
+    return {...app,parent:node.id,x:node.x+ring*Math.cos(angle),y:node.y+ring*Math.sin(angle)};
+  });
+  const status=document.querySelector('#app-satellite-status');
+  if(status)status.textContent=apps.length?apps.map(app=>app.id+(app.running?' · 运行中':'')).join('、'):
+    state?.inventory_complete?'暂无已安装 App':'暂无 App 回报';
+  renderSoon();
+}
+function applyActivity(event,now){
+  const route=event.route;
+  const edge=route && links.find(link=>link.from===root && link.endpoint===route.endpoint &&
+    (route.medium==='https'?link.organ_id===route.organ_id:
+      link.to==='organ:'+route.organ_id && medium(link)==='usb'));
+  const reply=event.label.startsWith('↑');
+  const requestId=event.message.split(' · ',1)[0];
+  if(edge){
+    const outgoing=traffic.get(edge);
+    const replyAt=reply && outgoing?.requestId===requestId?Math.max(now,outgoing.start+650):now;
+    traffic.set(edge,{requestId,reply,replyAt,start:reply && outgoing?.requestId===requestId?
+      outgoing.start:now,until:reply?replyAt+1400:now+70000});
+  }
+  else if(reply)for(const pulse of traffic.values()){
+    if(pulse.requestId===requestId) pulse.until=now+650;
+  }
+}
+function ee05ProbeTarget(){
+  return [...nodes.values()].find(node=>node.kind==='ee05' && active(node.state));
+}
+document.querySelector('#read-ee05').onclick=async event=>{
+  const button=event.currentTarget,target=ee05ProbeTarget();
+  if(!target)return;
+  button.disabled=true;
+  try{
+    const response=await fetch('/v1/commands/ee05_status',{
+      method:'POST',headers:{'X-Spinal-Command':'1','Content-Type':'application/json'},
+      body:JSON.stringify({organ_id:target.id.replace(/^organ:/,'')})
+    });
+    if(!response.ok)throw Error('读取失败 · HTTP '+response.status);
+  }catch(error){document.querySelector('#exchange').textContent=error.message;}
+  finally{button.disabled=false;}
+};
+async function pollActivity(){
+  try{
+    if(document.hidden)return;
+    const response=await fetch('../activity',{headers:{'X-Spinal-Activity':'1'}});
+    if(!response.ok)return;
+    const {sequence,events}=await response.json();
+    if(activitySequence!==null && sequence>=activitySequence){
+      for(const event of events.filter(event=>event.id>activitySequence)){
+        applyActivity(event,performance.now());
+        document.querySelector('#exchange').textContent=event.label+' '+event.message;
+      }
+      renderSoon();
+    }
+    activitySequence=sequence;
+  }catch{}
+  finally{setTimeout(pollActivity,550);}
+}
+function draw(now){
+  pending=false; ctx.setTransform(pixel,0,0,pixel,0,0);ctx.clearRect(0,0,width,height);
+  ctx.fillStyle='#77afa02a';
+  const pitch=24;
+  for(let x=((ox%pitch)+pitch)%pitch;x<width;x+=pitch)
+    for(let y=((oy%pitch)+pitch)%pitch;y<height;y+=pitch)ctx.fillRect(x,y,1,1);
+  ctx.translate(ox,oy);ctx.scale(zoom,zoom);
+  if(orbits){
+    ctx.strokeStyle='#79cdb439';ctx.lineWidth=1;
+    for(const [index,radius] of orbits.radii.entries()){
+      ctx.strokeStyle=selected?.kind==='router' && index===0?'#ffd998':'#79cdb439';
+      ctx.lineWidth=selected?.kind==='router' && index===0?2:1;
+      ctx.beginPath();ctx.arc(orbits.center,orbits.center,radius,0,2*Math.PI);ctx.stroke();
+    }
+  }
+  if(selected?.kind==='lan-star'){
+    const radii=[...selected.members].map(id=>{
+      const member=nodes.get(id);
+      return Math.hypot(member.x-selected.x,member.y-selected.y);
+    });
+    ctx.strokeStyle='#a1d4ff8c';ctx.lineWidth=1.6;
+    ctx.beginPath();
+    ctx.arc(selected.x,selected.y,Math.max(...radii),0,2*Math.PI);
+    ctx.stroke();
+  }
+  for(const body of bodies){
+    ctx.beginPath();ctx.roundRect(body.x,body.y,body.width,body.height,body.radius||23);
+    ctx.fillStyle='#14322f';ctx.fill();ctx.strokeStyle=focusedBody(body)?'#a7edc5':'#365e55';ctx.lineWidth=focusedBody(body)?2.6:1.5;ctx.stroke();
+    ctx.textAlign='left';ctx.textBaseline='top';ctx.font='650 12px system-ui,sans-serif';
+    ctx.fillStyle='#a4c9b9';
+    ctx.textAlign='center';
+    ctx.fillText(body.name,body.x+body.radius,body.y+20,body.width-38);
+    for(const track of body.tracks){
+      if(!track.radius) continue;
+      ctx.strokeStyle=track.color+(focusedBody(body)?'ee':'59');ctx.lineWidth=focusedBody(body)?2:1;
+      ctx.beginPath();
+      ctx.arc(body.x+body.radius,body.y+body.radius,track.radius,0,2*Math.PI);
+      ctx.stroke();
+    }
+  }
+  for(const [edge,pulse] of traffic) if(now>=pulse.until) traffic.delete(edge);
+  for(const edge of new Set([...links,...appRoute])){
+    if(!visibleEdge(edge))continue;
+    const pulse=traffic.get(edge);
+    const [a,b,c,d]=curve(edge), m=medium(edge);
+    const live=active(edge.state), highlighted=appRoute.includes(edge) || selected===edge || selected?.id===edge.from || selected?.id===edge.to;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.bezierCurveTo(b.x,b.y,c.x,c.y,d.x,d.y);
+    ctx.strokeStyle=live?(shades[m]||'#d8aafa'):'#6d8380';
+    ctx.globalAlpha=pulse || highlighted ? 1 : .32;ctx.lineWidth=highlighted?3:1.5;
+    ctx.setLineDash(!live?[3,6]:m==='wifi'?[2,5]:m==='ble'?[7,4,2,4]:[]);
+    ctx.shadowBlur=live&&m==='parasitic'?7:0;ctx.shadowColor='#d8aafa';ctx.stroke();ctx.shadowBlur=0;
+    if(pulse && !reduced){
+      const returning=pulse.reply && now>=pulse.replyAt;
+      const progress=(now-(returning?pulse.replyAt:pulse.start))/760%1;
+      const dot=point([a,b,c,d],returning?1-progress:progress);
+      ctx.beginPath();ctx.arc(dot.x,dot.y,3.5,0,2*Math.PI);
+      ctx.fillStyle=returning?'#fff0a4':'#dcffe6';ctx.fill();
+    }
+  }
+  ctx.globalAlpha=1;ctx.setLineDash([]);
+  for(const node of nodes.values()){
+    const memory=node.id===memoryId && !window.bodyMobileCanvas;
+    const size=node.id===root?24:node.kind==='host'||memory?17:13, live=active(node.state);
+    if(memory){
+      ctx.strokeStyle='#c6b3ff88';ctx.lineWidth=1.5;ctx.setLineDash([2,5]);
+      ctx.beginPath();ctx.arc(node.x,node.y,size+6,0,2*Math.PI);ctx.stroke();ctx.setLineDash([]);
+    }
+    if(node.kind==='router' || node.kind==='lan-star'){
+      const glow=ctx.createRadialGradient(node.x,node.y,4,node.x,node.y,54);
+      const color=node.kind==='lan-star'?'#a1d4ff':'#ffd998';
+      glow.addColorStop(0,color+'83');glow.addColorStop(1,color+'00');
+      ctx.fillStyle=glow;ctx.fillRect(node.x-54,node.y-54,108,108);
+      ctx.fillStyle=color;ctx.beginPath();ctx.arc(node.x,node.y,17,0,2*Math.PI);ctx.fill();
+      ctx.textAlign='center';ctx.textBaseline='top';ctx.font='650 16px system-ui,sans-serif';
+      ctx.fillText(node.name,node.x,node.y+27);
+      ctx.font='12px system-ui,sans-serif';ctx.fillText(node.address,node.x,node.y+48);
+      continue;
+    }
+    const kind=node.organ_id || node.kind;
+    const glyph=node.kind==='memory'||node.kind==='signal-history'?'memory':
+      node.kind==='host'&&node.role==='relay-brain'?'thinking':
+      node.kind==='remote-sensor-adapter'?'peripheral':
+      node.id!==root&&node.kind!=='host'?iconFor(kind,node.capabilitySpecs):null;
+    ctx.beginPath();ctx.arc(node.x,node.y,size,0,Math.PI*2);
+    ctx.fillStyle=memory?'#2a2946':live?'#183b33':'#182629';ctx.fill();
+    ctx.strokeStyle=selected===node || selected?.members?.has(node.id) ||
+      (node.parent && selected?.id===node.parent) ||
+      bodies.some(body=>focusedBody(body)&&body.tracks.some(track=>track.nodes.includes(node)))?'#efffed':memory?'#c6b3ff':node.standby?'#ff9e63':live?'#a7edc5':'#78908a';ctx.lineWidth=selected===node?3:1.5;ctx.stroke();
+    if (glyph) {
+      ctx.save();ctx.translate(node.x-10,node.y-10);ctx.scale(.8333,.8333);
+      ctx.strokeStyle=memory?'#d9caff':live?'#bdffdb':'#9fb4ae';ctx.lineWidth=1.65;
+      ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(iconPaths[glyph]);ctx.restore();
+    } else {
+      ctx.beginPath();ctx.arc(node.x,node.y,size*.31,0,Math.PI*2);ctx.fillStyle=live?'#acffcd':'#718780';ctx.fill();
+    }
+    if(node.attachment==='parasitic'){
+      const satelliteX=node.x+23,satelliteY=node.y-18;
+      ctx.strokeStyle='#d8aafa';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(node.x+size*.8,node.y-size*.55);
+      ctx.lineTo(satelliteX,satelliteY);ctx.stroke();
+      ctx.beginPath();ctx.arc(satelliteX,satelliteY,6,0,2*Math.PI);
+      ctx.fillStyle='#d8aafa';ctx.fill();
+    }
+    ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.font='600 14px system-ui,sans-serif';ctx.fillStyle='#e3f4e9';
+    const name=node.name||node.id;ctx.fillText(name.length>21?name.slice(0,20)+'…':name,node.x,node.y+size+7);
+    ctx.font='11px system-ui,sans-serif';ctx.fillStyle='#adcbc0';
+    if(!memory)ctx.fillText(node.attachment==='parasitic'?'寄生适配':node.standby?'备用 · 当前未用':labels[node.state]||'',node.x,node.y+size+25);
+  }
+  for(const app of appSatellites){
+    const parent=nodes.get(app.parent);
+    ctx.strokeStyle=app.brain?'#91b6e8':'#d8aafa';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(parent.x,parent.y);ctx.lineTo(app.x,app.y);ctx.stroke();
+    ctx.beginPath();ctx.arc(app.x,app.y,8,0,2*Math.PI);
+    ctx.fillStyle=app.running?ctx.strokeStyle:'#314046';ctx.fill();ctx.stroke();
+    ctx.textAlign='center';ctx.textBaseline='top';ctx.font='600 12px system-ui,sans-serif';
+    ctx.fillStyle='#e3f4e9';ctx.fillText(app.id,app.x,app.y+12,112);
+  }
+  if(traffic.size && !reduced)renderSoon();
+}
+function metricList(fields){
+  const list=document.createElement('dl');
+  for(const [key,value] of fields) if(value){
+    const dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=key;dd.textContent=value;list.append(dt,dd);
+  }
+  inspector.append(list);
+}
+function wiringCards(){
+  const names={usb:'USB 数据线',lan:'局域网网线',wifi:'Wi‑Fi',ble:'蓝牙'};
+  const hostName=id=>id===root?'Mac（脊髓）':nodes.get(id).name||id;
+  const physical=links.filter(edge=>names[medium(edge)] &&
+    (edge.purpose==='device' || edge.purpose==='serial-relay'));
+  return physical.map(edge=>{
+    const type=medium(edge), name=hostName(edge.to);
+    const direct=type==='usb' && physical.find(candidate=>candidate.to===edge.to &&
+      candidate.from===root && medium(candidate)==='usb' && active(candidate.state));
+    const hint=direct && edge!==direct
+      ? name+' 已在 Mac 的 USB 口应答，可以保留现有接法。'
+      : type==='usb' && edge.from!==root
+      ? '若想少经过一台主机，可试着用 USB 数据线将设备接到 Mac，再扫描确认所需能力。'
+      : type==='usb' && active(edge.state)
+      ? '设备已在 Mac 上应答。换 USB 口后可重新扫描确认。'
+      : type==='lan' ? '这段从以太网接口出去。要核对接线，可顺着线检查它接在哪台交换机或路由器。'
+      : '调整接法后重新扫描，确认设备回执，再使用所需功能。';
+    return {edge,title:hostName(edge.from)+' → '+name,
+      detail:names[type]+' · '+(active(edge.state)?'已验证':'当前未验证'),hint};
+  });
+}
+function showWiring(router,gatewayRoutes,lanSegments){
+  wiring.replaceChildren();
+  const addText=(parent,tag,message)=>{
+    const element=document.createElement(tag);
+    element.textContent=message;parent.append(element);return element;
+  };
+  const addCard=(title,detail,hint,onClick)=>{
+    const card=document.createElement('div');card.className='wire-card';wiring.append(card);
+    const button=addText(card,'button',title);button.type='button';button.onclick=onClick;
+    addText(card,'p',detail);addText(card,'p',hint);
+  };
+  addText(wiring,'h2','怎么接线');
+  addText(wiring,'p','先看当前接法。换线后点「扫描链路」，再确认设备应答和所需功能。');
+  if(router){
+    const route=gatewayRoutes.find(edge=>medium(edge)==='wifi')||gatewayRoutes[0];
+    const interfaceName=route.local_interface?' · '+route.local_interface:'';
+    const wifi=medium(route)==='wifi';
+    addCard('Mac 的网络出口', (wifi?'Wi‑Fi':'网络')+interfaceName+' → 网关 '+router.address,
+      wifi?'如果 Mac 和路由器在一起，可以用网线接入同一局域网，再扫描确认链路是否显示为网线。'
+          :'可点开网关查看地址，再沿网线核对实际接入设备。',()=>show(router));
+  }
+  for(const segment of lanSegments){
+    addCard('有线局域网 · '+segment.address,
+      [...segment.members].map(id=>nodes.get(id).name).join('、'),
+      '两端的地址位于同一网段，已观测到有线通信。实际交换机与端口仍待确认。',()=>show(segment));
+  }
+  for(const {edge,title,detail,hint} of wiringCards()) addCard(title,detail,hint,()=>show(edge));
+  addText(wiring,'p','扫描能确认的接口和线路会显示在这里。AP、交换机或 USB Hub 的型号和端口需有单独证据才会标出。');
+}
+function openMemory(){
+  if(window.bodyMobileCanvas)return;
+  import('../hippocampus.mjs').then(view=>view.openHippocampus()).catch(()=>{
+    status.textContent='海马体视图未加载，请检查本机脊髓服务后重试。';
+  });
+}
+function show(item){
+  selected=item;
+  appFocus=null;appSatellites=[];appRoute=[];
+  if(item && !item.from){
+    ox=width/2-item.x*zoom;
+    oy=height/2-item.y*zoom;
+  }
+  inspector.replaceChildren();
+  const h=document.createElement('h2');inspector.append(h);
+  if(!item){h.textContent='链路详情';const p=document.createElement('p');p.textContent='点选一个器官或连线。';inspector.append(p);}
+  else if(item.id===memoryId && !window.bodyMobileCanvas){
+    h.textContent='海马体';
+    const open=document.createElement('button');
+    open.textContent='查看本机数据与备份';
+    open.setAttribute('aria-haspopup','dialog');
+    open.onclick=openMemory;
+    inspector.append(open);
+  }
+  else if(item.from){
+    h.textContent=(nodes.get(item.from).name||item.from)+' → '+(nodes.get(item.to).name||item.to);
+    metricList([['协议',item.protocol],['状态',labels[item.state]],['接入方式',item.attachment==='parasitic'?'寄生适配 · 器官本机':item.purpose==='remote-sensor'?'遥感适配器':''],['端点',item.endpoint],['接口',item.source_interface||item.local_interface],['源网段',item.source_network],['网络网关',item.route_gateway]]);
+  } else {
+    h.textContent=(item.kind==='mobile' && item.role)||item.name||item.id;
+    metricList([['状态',item.kind==='router'?'路由观测':item.kind==='lan-star'?'有线网段已观测':item.standby?'备用 · 当前未用':labels[item.state]],['节点 ID',item.id],[item.role==='mobile' && item.kind==='host'?'局域网 IP':item.kind==='mobile-service'?'TCP 端点':'地址',item.address||item.path],['关联机体',item.kind==='mobile-service'?nodes.get(item.parent)?.name:item.members && [...item.members].map(id=>nodes.get(id).name).join('、')],['硬件 ID',item.hardware_id],['固件',item.firmware_version],['接入方式',item.attachment==='parasitic'?'寄生适配':'']]);
+    if(item.id.startsWith('organ:') && item.kind!=='mobile-service'){
+      const status=document.createElement('p');
+      status.id='app-satellite-status';status.textContent='正在读取 App…';inspector.append(status);
+      loadAppSatellites(item);
+    }
+    const list=document.createElement('div');list.className='links';inspector.append(list);
+    for(const child of nodes.values()){
+      if(child.kind!=='mobile-service' || child.parent!==item.id)continue;
+      const button=document.createElement('button');
+      button.textContent=child.name;
+      button.onclick=()=>show(child);
+      list.append(button);
+    }
+    for(const edge of links.filter(edge=>edge.from===item.id||edge.to===item.id)){
+      const button=document.createElement('button');const other=nodes.get(edge.from===item.id?edge.to:edge.from);
+      button.textContent=(other.name||other.id)+' · '+edge.protocol;button.onclick=()=>show(edge);list.append(button);
+    }
+  }
+  renderSoon();
+}
+function hit(x,y){
+  x=(x-ox)/zoom;y=(y-oy)/zoom;
+  const best=Array.from(nodes.values()).find(n=>Math.hypot(n.x-x,n.y-y)<Math.max(24,14/zoom));
+  if(best)return best;
+  let candidate, nearest=11/zoom;
+  for(const edge of new Set([...links,...appRoute])){
+    if(!visibleEdge(edge))continue;
+    const coords=curve(edge);
+    for(let i=0;i<=32;i++){
+      const p=point(coords,i/32), d=Math.hypot(p.x-x,p.y-y);
+      if(d<nearest){nearest=d;candidate=edge;}
+    }
+  }
+  return candidate||null;
+}
+const pointers = new Map();
+let pinch = null;
+function pinchGeometry(){
+  const [a,b]=pointers.values();
+  const rect=canvas.getBoundingClientRect();
+  return {x:(a.x+b.x)/2-rect.left,y:(a.y+b.y)/2-rect.top,
+          distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+}
+canvas.addEventListener('pointerdown',e=>{
+  if(e.button!==0 || pointers.size>=2)return;
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+    pinch=pinchGeometry();
+    drag=null;
+  } else {
+    drag={x:e.clientX,y:e.clientY,ox,oy,moved:false};
+  }
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch){
+    const next=pinchGeometry();
+    scale(next.distance/pinch.distance,pinch.x,pinch.y);
+    ox+=next.x-pinch.x;
+    oy+=next.y-pinch.y;
+    pinch=next;
+    renderSoon();
+  } else if(drag){
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.hypot(dx,dy)>4)drag.moved=true;
+    if(drag.moved){ox=drag.ox+dx;oy=drag.oy+dy;renderSoon();}
+  }
+});
+function endPointer(e){
+  if(!pointers.delete(e.pointerId))return;
+  if(drag&&!drag.moved&&e.type==='pointerup'){
+    const rect=canvas.getBoundingClientRect();
+    const target=hit(e.clientX-rect.left,e.clientY-rect.top);
+    if(target?.id===memoryId && !window.bodyMobileCanvas)openMemory();
+    else show(target);
+  }
+  drag=null;
+  pinch=null;
+}
+canvas.addEventListener('pointerup',endPointer);
+canvas.addEventListener('pointercancel',endPointer);
+canvas.addEventListener('lostpointercapture',endPointer);
+canvas.addEventListener('wheel',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();scale(Math.exp(-e.deltaY*.0014),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+document.querySelector('#out').onclick=()=>scale(.8);
+document.querySelector('#in').onclick=()=>scale(1.25);
+document.querySelector('#fit').onclick=fit;
+canvas.addEventListener('keydown', event => {
+  if(selected?.id===memoryId && !window.bodyMobileCanvas && ['Enter',' '].includes(event.key)){
+    event.preventDefault();
+    openMemory();
+    return;
+  }
+  const forward = ['ArrowRight','ArrowDown'].includes(event.key);
+  if (!forward && !['ArrowLeft','ArrowUp'].includes(event.key)) return;
+  event.preventDefault();
+  const entries = [...nodes.values()];
+  const index = entries.indexOf(selected);
+  const node = entries[index < 0 ? 0 : (index + (forward ? 1 : -1) + entries.length) % entries.length];
+  if (!node) return;
+  show(node);
+});
+scan.onclick=async()=>{
+  scan.disabled=true;status.textContent='正在扫描…';
+  try{
+    const r=await fetch('../scan',{method:'POST',headers:{'X-Spinal-Scan':'1'}});
+    if(!r.ok)throw Error('扫描失败 · HTTP '+r.status);
+    const data=await r.json();traffic.clear();ingest(data);renderSoon();
+    status.textContent='已扫描 · '+(nodes.size-1)+' 个节点 · '+links.length+' 条链路';
+    try{sessionStorage.setItem(cache,JSON.stringify(data));}catch{}
+  }catch(e){status.textContent=e.message;}
+  finally{scan.disabled=false;}
+};
+new ResizeObserver(resize).observe(canvas);
+resize();
+try{const saved=JSON.parse(sessionStorage.getItem(cache));if(saved){ingest(saved);status.textContent='上次扫描 · 缓存';}}catch{}
+if(!nodes.size)ingest({topology:{},devices:[],capability_organs:[]});
+pollActivity();
+async function loadRegisteredDevices(){
+  try{
+    const response=await fetch('../snapshot',{headers:{'X-Spinal-Snapshot':'1'}});
+    if(!response.ok || scan.disabled)return;
+    const latest=await response.json();
+    if(scan.disabled || !latest.devices.some(device=>device.kind==='mobile'))return;
+    ingest(latest);
+    status.textContent='已加载脊髓登记 · '+(nodes.size-1)+' 个节点';
+  }catch{}
+}
+loadRegisteredDevices();
+</script>
+</html>

@@ -1,0 +1,7 @@
+/build/
+/sdkconfig
+/sdkconfig.old
+/main/sample.elf
+/dependencies.lock
+/managed_components/
+/main/linked.bin

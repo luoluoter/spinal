@@ -1,0 +1,8 @@
+[
+  {"name":"EE05", "board":"xiao_s3_ee05", "idf":"5.5.3", "target":"esp32s3"},
+  {"name":"LCD147", "board":"xiao_s3_lcd147", "idf":"5.5.3", "target":"esp32s3"},
+  {"name":"XIAO Cam", "board":"xiao_s3_cam", "idf":"5.5.3", "target":"esp32s3"},
+  {"name":"Watcher", "board":"sensecap_watcher", "idf":"6.0.1", "target":"esp32s3"},
+  {"name":"Sticky", "board":"reterminal_sticky", "idf":"5.5.3", "target":"esp32s3"},
+  {"name":"XIAO Hand", "board":"xiao_s3_hand", "idf":"5.5.3", "target":"esp32s3"}
+]

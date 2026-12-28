@@ -1,0 +1,25 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background:#17191a; color:#f5e6cf }
+body { margin:0 }
+main { max-width:1000px; margin:5vh auto; padding:0 20px }
+header { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:12px }
+h1 { margin:0; font-size:clamp(1.8rem,5vw,3.2rem) }
+p { line-height:1.5 }
+canvas { width:100%; height:auto; display:block; image-rendering:pixelated; border-radius:8px; touch-action:none; background:#e9ac81 }
+.controls { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; align-items:center }
+label { display:flex; align-items:center; gap:8px; flex:1 1 260px }
+input,button { font:inherit; padding:8px 12px; border:1px solid #655747; border-radius:6px; background:#272421; color:inherit }
+input { min-width:0; flex:1 }
+button:not(:disabled),summary { cursor:pointer }
+button:disabled { opacity:.45 }
+details { margin-top:20px; padding:12px 0; border-top:1px solid #49423b }
+#letter { background:#f3dfa9; color:#422e25; padding:14px; border-radius:6px; overflow-wrap:anywhere }
+
+.lcd-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; margin-top:12px }
+.lcd-viewport { border-radius:2px; border:3px solid #41403e; box-sizing:border-box }
+
+.pet-picker { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px }
+.pet-picker button { display:inline-flex; align-items:center; gap:7px; padding:5px 12px }
+.pet-picker button[aria-pressed=true] { border-color:#e7b780; background:#4d3429; color:#ffedca }
+.pet-picker span { width:8px; height:8px; background:#d48958; border-radius:1px }
+.pet-picker [data-pet=cat] span { background:#bcb5d0 }
+.pet-picker [data-pet=dog] span { background:#edb058 }

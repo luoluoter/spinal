@@ -1,0 +1,571 @@
+:root {
+  --ion: #73eaff;
+  --halo: #ad9aff;
+  --night: #050b19;
+  --bed: #0a1425;
+  --vp-c-brand-1: #11678b;
+  --vp-c-brand-2: #147699;
+  --vp-c-brand-3: #086083;
+}
+html.abyss {
+  --ion: #86f8be;
+  --halo: #fcc477;
+  --night: #041310;
+  --bed: #0c201c;
+  --vp-c-brand-1: #186249;
+  --vp-c-brand-2: #197154;
+  --vp-c-brand-3: #175f46;
+}
+html.dark,
+html.dark.abyss {
+  --vp-c-bg: var(--night);
+  --vp-c-bg-soft: var(--bed);
+  --vp-c-bg-alt: var(--bed);
+  --vp-c-bg-elv: var(--bed);
+  --vp-c-brand-1: var(--ion);
+  --vp-c-brand-2: var(--ion);
+  --vp-c-brand-soft: color-mix(in srgb, var(--ion) 10%, transparent);
+  --vp-c-divider: color-mix(in srgb, var(--ion) 14%, transparent);
+}
+.spinal-mark {
+  margin-right: 10px;
+  color: var(--vp-c-brand-1);
+}
+/* Keep the roadmap and language menu reachable between tablet and desktop widths. */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .VPNavBar .VPNavBarSearch .DocSearch-Button-Keys,
+  .VPNavBar .VPNavBarSearch .DocSearch-Button-Placeholder {
+    display: none;
+  }
+  .VPNavBar .VPNavBarSearch {
+    padding-left: 12px;
+  }
+  .VPNavBar .VPNavBarMenuLink,
+  .VPNavBar .VPNavBarMenuGroup > button {
+    padding-inline: 7px;
+  }
+}
+.vp-doc h2:before {
+  content: '';
+  display: inline-block;
+  vertical-align: 4px;
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 10px var(--vp-c-brand-1);
+  border-radius: 50%;
+  margin-right: 13px;
+  background: var(--vp-c-brand-1);
+}
+.vp-doc .doc-flow li {
+  background: none;
+  border: none;
+  border-left: 1px solid var(--vp-c-divider);
+  border-radius: 0;
+}
+.vp-doc .doc-flow li:before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 18px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vp-c-brand-1);
+}
+html:has(.nexus, .roadmap) {
+  color-scheme: dark;
+  --vp-c-bg: var(--night);
+  --vp-nav-bg-color: var(--night);
+  --vp-c-bg-alt: var(--bed);
+  --vp-c-bg-soft: var(--bed);
+  --vp-c-bg-elv: var(--bed);
+  --vp-c-text-1: #eff6ff;
+  --vp-c-text-2: #b1bfd6;
+  --vp-c-text-3: #9badc9;
+  --vp-c-brand-1: var(--ion);
+  --vp-c-divider: #ffffff20;
+}
+html:has(.nexus, .roadmap) .VPNavBarAppearance {
+  display: none;
+}
+html:has(.nexus, .roadmap) .VPNavBar {
+  background: var(--night);
+  border-bottom: 1px solid #91c4ff1c;
+}
+.nexus {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #edf7ff;
+  background:
+    radial-gradient(ellipse at 72% 46%, #15376b88, transparent 47%),
+    radial-gradient(ellipse at 87% 79%, #42287946, transparent 43%),
+    linear-gradient(114deg, #060c1c 29%, #0b1b37 79%, #080e23);
+  padding: 0 6vw;
+  min-height: calc(100svh - var(--vp-nav-height));
+  display: flex;
+  flex-direction: column;
+}
+.nexus.deep {
+  background:
+    radial-gradient(ellipse at 72% 46%, #144a39, transparent 50%),
+    linear-gradient(128deg, #03100f 30%, #0c2623);
+}
+.starfield {
+  position: absolute;
+  inset: 0;
+  fill: #b9daff;
+  opacity: 0.78;
+  z-index: -1;
+  pointer-events: none;
+}
+.nexus-layout,
+.atlas-tools {
+  width: 100%;
+  max-width: 1520px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+}
+.nexus-layout {
+  flex: 1;
+  padding: 8px 0;
+}
+.intro {
+  width: 41%;
+  padding-left: 1vw;
+  position: relative;
+  z-index: 1;
+}
+.index-label {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font:
+    600 12px/1.5 ui-monospace,
+    monospace;
+  color: var(--ion);
+  letter-spacing: 0.17em;
+}
+.index-label i {
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+.index-label span {
+  opacity: 0.45;
+}
+.intro h1 {
+  font:
+    700 clamp(92px, 9vw, 156px) / 1.14 Arial,
+    sans-serif;
+  letter-spacing: -0.07em;
+  margin: 18px 0 22px -0.052em;
+}
+.intro h1 span {
+  color: var(--ion);
+  text-shadow: 0 0 36px #78dfff66;
+}
+.intro h2 {
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  font-size: clamp(24px, 2.2vw, 40px);
+  line-height: 1.35;
+}
+.intro p {
+  max-width: 25em;
+  font-size: clamp(16px, 1.22vw, 21px);
+  line-height: 1.9;
+  color: #b1c3d8;
+  margin: 16px 0 34px;
+}
+.launch,
+.launch > *,
+.skins,
+.skins button,
+.atlas-tools {
+  display: flex;
+  align-items: center;
+}
+.launch {
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.launch > * {
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.launch a {
+  color: #071523;
+  background: var(--ion);
+  border-radius: 30px;
+  padding: 14px 23px;
+  box-shadow: 0 0 36px color-mix(in srgb, var(--ion) 16%, transparent);
+}
+.launch button {
+  color: #d9e9f9;
+}
+.launch svg,
+.skins svg,
+.satellite svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.launch a:hover {
+  filter: brightness(1.15);
+}
+.launch button:hover,
+.atlas-tools a:hover {
+  color: var(--ion);
+}
+.notice {
+  position: absolute;
+  font-size: 13px;
+  color: var(--ion);
+  margin-top: 7px;
+}
+.intro textarea {
+  margin-top: 38px;
+  padding: 10px;
+  width: 100%;
+  height: 112px;
+  background: var(--bed);
+}
+.atlas {
+  width: 62%;
+  margin-right: -3%;
+  aspect-ratio: 760/680;
+  position: relative;
+  container-type: inline-size;
+  color: var(--ion);
+}
+.atlas img,
+.orbits {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.orbit-spin {
+  animation: revolve 50s linear infinite;
+}
+@keyframes revolve {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.axon {
+  stroke: currentColor;
+  stroke-width: 1.3;
+  opacity: 0.48;
+}
+.lit .axon {
+  opacity: 1;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.impulse {
+  fill: currentColor;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.atlas-core,
+.satellite {
+  position: absolute;
+  text-align: center;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.atlas-core {
+  left: 50%;
+  top: 46%;
+  width: 40%;
+  height: 37%;
+}
+.atlas-core span {
+  position: absolute;
+  top: 105%;
+  background: #051226ea;
+  border: 1px solid #ffffff3d;
+  border-radius: 24px;
+  color: var(--ion);
+  padding: 4px 14px;
+  font: 600 clamp(12px, 1.8cqw, 17px) / 1.6 monospace;
+  letter-spacing: 0.07em;
+}
+.atlas-core:hover span {
+  border-color: currentColor;
+}
+.satellite {
+  width: clamp(46px, 8.5cqw, 78px);
+  aspect-ratio: 1;
+}
+.satellite:nth-of-type(3),
+.satellite:nth-of-type(4),
+.satellite:nth-of-type(5) {
+  color: var(--halo);
+}
+.satellite span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: var(--bed);
+  border: 1px solid currentColor;
+  box-shadow:
+    inset 0 0 22px color-mix(in srgb, currentColor 26%, transparent),
+    0 0 24px color-mix(in srgb, currentColor 21%, transparent);
+  transition: transform 0.3s;
+}
+.satellite span:before,
+.satellite span:after {
+  content: '';
+  position: absolute;
+  inset: -11%;
+  border-radius: inherit;
+  border: 1.5px solid currentColor;
+  border-left-color: transparent;
+  border-right-color: transparent;
+  transform: rotate(-32deg);
+}
+.satellite span:after {
+  inset: -21%;
+  opacity: 0.3;
+  border: 1px dashed currentColor;
+}
+.satellite svg {
+  width: 49%;
+  height: 49%;
+}
+.satellite b {
+  position: absolute;
+  top: calc(100% + 9px);
+  color: #eaf4ff;
+  font-size: clamp(13px, 2cqw, 18px);
+  line-height: 1.3;
+  font-weight: 550;
+  letter-spacing: 0.035em;
+  text-shadow: 0 2px 8px #000;
+}
+.satellite:is(:focus-visible, :hover) span {
+  transform: scale(1.14);
+  background: currentColor;
+}
+.satellite:is(:focus-visible, :hover) svg {
+  color: var(--night);
+}
+.deep .satellite span {
+  border-radius: 42% 58% 47% 53% / 57% 42% 58% 43%;
+}
+.deep .orbits ellipse {
+  stroke-dasharray: 2 4;
+}
+.atlas-tools {
+  justify-content: space-between;
+  padding: 12px 0 18px;
+  border-top: 1px solid #b8dcff24;
+  color: #a5bad2;
+  font-size: 14px;
+}
+.skins {
+  gap: 22px;
+}
+.skins button {
+  gap: 8px;
+  min-height: 44px;
+}
+.skins button[aria-pressed='true'],
+.atlas-tools a span {
+  color: var(--ion);
+}
+.atlas-tools a span {
+  margin-left: 7px;
+}
+@media (max-width: 960px) {
+  .nexus {
+    padding: 0 4vw;
+  }
+  .launch {
+    gap: 16px;
+  }
+  .launch a {
+    padding: 11px 16px;
+  }
+  .intro p {
+    font-size: 15px;
+  }
+  .intro h1 {
+    font-size: 82px;
+  }
+}
+@media (max-width: 760px) {
+  .nexus {
+    padding: 0 5vw;
+  }
+  .nexus-layout {
+    flex-direction: column;
+    justify-content: center;
+    padding: 30px 0 14px;
+    gap: 22px;
+  }
+  .intro {
+    width: 100%;
+    padding: 0;
+    text-align: center;
+  }
+  .intro h1 {
+    font-size: clamp(62px, 16vw, 82px);
+    margin: 6px 0 10px;
+  }
+  .intro h2 {
+    font-size: clamp(20px, 5.8vw, 28px);
+  }
+  .intro p {
+    font-size: 14px;
+    margin: 9px auto 16px;
+    max-width: 24em;
+    line-height: 1.7;
+  }
+  .index-label,
+  .launch {
+    justify-content: center;
+  }
+  .index-label {
+    font-size: 10px;
+    gap: 9px;
+  }
+  .index-label i {
+    display: none;
+  }
+  .launch > * {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .notice {
+    width: 100%;
+    font-size: 12px;
+  }
+  .atlas {
+    width: min(101vw, 480px);
+    margin: 0;
+  }
+  .atlas-core span {
+    font-size: 11px;
+    padding: 2px 7px;
+  }
+  .satellite b {
+    top: calc(100% + 4px);
+    font-size: 12px;
+  }
+  .atlas-tools {
+    padding: 7px 0 10px;
+    font-size: 12px;
+  }
+  .skins {
+    gap: 14px;
+  }
+  .skins button {
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-spin {
+    animation: none;
+  }
+  .impulse {
+    display: none;
+  }
+  .satellite span {
+    transition: none;
+  }
+}
+
+html:has(.nexus, .roadmap) .VPNavBar .divider-line {
+  background: transparent;
+}
+.deep .atlas-core span {
+  background: #09231b;
+}
+.deep .satellite span:before {
+  transform: rotate(43deg);
+  border-left-color: currentColor;
+  border-bottom-color: transparent;
+}
+@media (max-width: 370px) {
+  .satellite b {
+    font-size: 11px;
+  }
+  .atlas {
+    width: 97vw;
+  }
+  .launch {
+    gap: 12px;
+  }
+  .launch a {
+    padding: 10px 13px;
+  }
+}
+
+@media (min-width: 761px) {
+  .atlas {
+    width: min(62%, max(490px, calc((100svh - var(--vp-nav-height) - 98px) * 1.1176)));
+    margin-left: auto;
+    margin-right: auto;
+    flex-shrink: 1;
+  }
+  .intro { flex-shrink: 0; }
+}
+
+.pi-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 22px;
+  font-size: 14px;
+}
+.pi-examples > div { max-width: 390px; margin: auto; }
+.vp-doc .pi-examples img {
+  width: 100%;
+  aspect-ratio: 390 / 505;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 18px;
+}
+.pi-examples strong { display: block; margin-top: 10px; }
+
+.vp-doc details.details {
+  background: transparent;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+  border-radius: 0;
+  padding: 0 4px;
+}
+.vp-doc details.details > summary {
+  margin: 0;
+  padding: 13px 0;
+  font-size: 15px;
+  cursor: pointer;
+}
+.vp-doc details.details > summary::marker { color: var(--vp-c-brand-1); }
+.vp-doc details.details[open] { padding-bottom: 16px; }
+.vp-doc details.details[open] > summary,
+.vp-doc details.details > summary:hover { color: var(--vp-c-brand-1); }
+.calendar-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px; text-align: center; }
+.calendar-pair img { border: 5px solid #334355; border-radius: 8px; }
+.byteplot { background: var(--bed); color: #e7f5ff; padding: 14px 5%; border-radius: 14px; font-size: 13px; }
+.byteplot b { float: right; font-family: monospace; }
+.byteplot div { margin: 5px 0 14px; background: #ffffff18; }
+.byteplot i { display: block; background: var(--ion); height: 10px; }
+.byteplot div:first-of-type i { background: var(--halo); }

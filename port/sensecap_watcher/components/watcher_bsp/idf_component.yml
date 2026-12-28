@@ -1,0 +1,7 @@
+# Copyright (c) 2026 CodeCraft AI Hardware contributors.
+# SPDX-License-Identifier: Apache-2.0
+# Exact versions retained from this example's previously verified dependency lock.
+dependencies:
+  espressif/esp_lcd_spd2010: "1.0.2"
+  espressif/esp_lcd_touch: "1.2.1"
+  espressif/esp_codec_dev: "1.6.2"

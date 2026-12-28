@@ -1,0 +1,63 @@
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  background: #171a17;
+  color: #efeadb;
+  --muted: #b7b7a6;
+  --line: #454c42;
+  --accent: #c3df9f;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .85rem clamp(1rem, 4vw, 3.5rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.app-name { font-size: .95rem; font-weight: 650; }
+
+.file-picker, button, select {
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: #232923;
+  color: inherit;
+  padding: .55rem .8rem;
+  font: inherit;
+  font-size: .88rem;
+}
+
+.file-picker, button, select, .follow { cursor: pointer; }
+.file-picker { position: relative; overflow: hidden; }
+.file-picker input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.file-picker:focus-within, :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+:disabled, .file-picker:has(:disabled) { opacity: .45; cursor: default; }
+
+.reading-room { max-width: 62rem; margin: 0 auto; padding: clamp(1.1rem, 3vw, 2.4rem) 1rem; }
+.book-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
+h1 { font-size: clamp(1.4rem, 3.4vw, 2rem); font-weight: 580; margin: 0; overflow-wrap: anywhere; }
+#page-count, #status, #reset-hint { color: var(--muted); font-size: .85rem; }
+#page-count { white-space: nowrap; margin: 0; font-variant-numeric: tabular-nums; }
+.paper { background: #f4f1e6; aspect-ratio: 5 / 3; border-radius: .3rem; overflow: hidden; }
+.paper.portrait { aspect-ratio: 3 / 5; max-width: clamp(12rem, calc(60dvh - 9rem), 29rem); margin-inline: auto; }
+.paper img { display: block; width: 100%; height: auto; }
+.paper img:not([src]) { visibility: hidden; }
+.layout-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin-bottom: .85rem; }
+#rotation-hint { color: var(--muted); font-size: .8rem; }
+
+.controls, .controls nav, .display { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+.controls { justify-content: space-between; margin-top: 1rem; row-gap: .85rem; }
+#send { background: var(--accent); color: #182514; border-color: transparent; font-weight: 650; }
+.follow { display: flex; align-items: center; color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.follow input { accent-color: var(--accent); }
+#status { min-height: 1.25rem; margin: .8rem 0 0; }
+#reset-hint { margin: .25rem 0 0; }
+#status[data-error="true"] { color: #ffb69c; }
+
+@media (min-width: 54rem) {
+  .reading-room { width: min(54rem, calc(132vh - 16rem)); }
+}

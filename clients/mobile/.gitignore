@@ -1,0 +1,6 @@
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+assets/nerve_canvas.html
+.idea/
+*.iml

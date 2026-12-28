@@ -1,0 +1,114 @@
+{
+  "audio.record@1": {
+    "operation": "record",
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "duration_ms"
+      ],
+      "properties": {
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 250,
+          "maximum": 6000
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wav_base64",
+        "duration_ms",
+        "sample_rate",
+        "channels",
+        "mime_type"
+      ],
+      "properties": {
+        "wav_base64": {
+          "type": "string"
+        },
+        "duration_ms": {
+          "type": "integer"
+        },
+        "sample_rate": {
+          "const": 16000
+        },
+        "channels": {
+          "const": 1
+        },
+        "mime_type": {
+          "const": "audio/wav"
+        }
+      }
+    }
+  },
+  "audio.play@1": {
+    "operation": "play",
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wav_base64"
+      ],
+      "properties": {
+        "wav_base64": {
+          "type": "string",
+          "maxLength": 214700
+        },
+        "sync_light": {
+          "type": "boolean"
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "played_ms"
+      ],
+      "properties": {
+        "played_ms": {
+          "type": "integer"
+        },
+        "light_levels": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "restored_brightness": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  "light.set@1": {
+    "operation": "light",
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brightness"
+      ],
+      "properties": {
+        "brightness": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+.vp-doc .doc-flow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 0;
+  margin: 24px 0;
+  list-style: none;
+}
+.vp-doc .doc-flow li {
+  flex: 1;
+  position: relative;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-top: 2px solid var(--vp-c-brand-1);
+  border-radius: 5px;
+  background: var(--vp-c-bg-soft);
+}
+.doc-flow strong, .doc-flow span { display: block; }
+.doc-flow span { font-size: 13px; line-height: 1.5; color: var(--vp-c-text-2); }
+.vp-doc figure { margin: 24px 0; }
+.vp-doc figcaption { margin-top: 8px; color: var(--vp-c-text-2); font-size: 14px; }
+.vp-doc .case-image { width: min(100%, 480px); border: 1px solid var(--vp-c-divider); }
+.vp-doc .case-connections {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.vp-doc .case-connections li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+}
+.case-connections span { color: var(--vp-c-text-2); font-size: 13px; }
+
+@media (max-width: 640px) {
+  .vp-doc .doc-flow { flex-direction: column; }
+  .vp-doc .doc-flow li { border-top: 1px solid var(--vp-c-divider); border-left: 2px solid var(--vp-c-brand-1); }
+}
+
+.vp-doc .signal-figure { max-width: 520px; margin: 24px auto; background:#0b2020; border-radius:20px; padding:16px }
+.neural-map { display: block; width: 100%; height: auto; overflow: visible; }
+.neural-map path { fill: none; stroke-linecap: round; }
+.neural-contours path { stroke: #8ab9a1; stroke-width: .8; opacity: .22; }
+.neural-branches path { stroke: url(#neural-fiber); stroke-width: 1.6; opacity: .72; }
+.neural-sheath { stroke: #8be0ac; stroke-width: 23; opacity: .35; filter: url(#neural-bloom); }
+.neural-bundle path { stroke: url(#neural-fiber); stroke-width: 2; opacity: .82; }
+.neural-bundle path:nth-child(2n) { stroke-width: 1; opacity: .58; }
+.neural-labels { fill: #cde7d3; font-size: 13px; }
+.neural-map .topology-membrane { fill: #142c2c; stroke: #a7e8ba; stroke-width: 1.35; }
+.neural-map .topology-glyph { stroke: #baf3cf; stroke-width: 1.55; stroke-linejoin: round; }
+.neural-demo > * { opacity: 0; animation-duration: 15s; animation-iteration-count: infinite; }
+.neural-request { fill: #ffd295; animation-name: neural-request; }
+.neural-response { fill: #b1f8ff; animation-name: neural-response; }
+.neural-speaking { fill: #baf0a0; animation-name: neural-speaking; }
+.neural-rendering { fill: #b1f8ff; animation-name: neural-rendering; }
+.neural-camera-flash { fill: none; stroke: #ffd295; animation-name: neural-capture; }
+.neural-understanding { fill: #c4ffad; filter: url(#neural-bloom); animation-name: neural-understanding; }
+.neural-sound { stroke: #baf0a0; stroke-width: 1.7; animation-name: neural-sound; }
+.neural-picture { fill: #abe9d4; stroke: #abe9d4; animation-name: neural-picture; }
+.neural-picture rect { fill: #172e27; stroke: #abe9d4; stroke-width: 1.4; }
+@keyframes neural-request { 0%, 9%, 100% { opacity: 0; } 1%, 8% { opacity: 1; } }
+@keyframes neural-capture { 0%, 16%, 20%, 100% { opacity: 0; } 18% { opacity: 1; } }
+@keyframes neural-response { 0%, 27%, 37%, 100% { opacity: 0; } 28%, 36% { opacity: 1; } }
+@keyframes neural-understanding { 0%, 36%, 46%, 100% { opacity: 0; } 41% { opacity: .52; } }
+@keyframes neural-speaking { 0%, 46%, 59%, 100% { opacity: 0; } 48%, 58% { opacity: 1; } }
+@keyframes neural-sound { 0%, 58%, 69%, 100% { opacity: 0; } 61%, 66% { opacity: 1; } }
+@keyframes neural-rendering { 0%, 82%, 91%, 100% { opacity: 0; } 83%, 90% { opacity: 1; } }
+@keyframes neural-picture { 0%, 91%, 100% { opacity: 0; } 93%, 99% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .neural-demo { display: none; }
+}
+
+.neural-brain .brain-silhouette {
+  fill: #315a47;
+  fill-opacity: .85;
+  stroke: #b6e8bc;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 8px #96e2a966);
+}
+.neural-brain .brain-folds { stroke: #b9edba; stroke-width: 1.35; opacity: .76; }
+
+.neural-branches .neural-radio path { stroke: #9de2d2; stroke-width: 1.5; opacity: .9; }
+.neural-remote-area { fill: #142d31; fill-opacity: .85; stroke: #527575; }
+.neural-branches .neural-network { stroke: #94c6e2; stroke-width: 2.4; opacity: .92; }
+.neural-branches .neural-usb { stroke: #c1e6a7; stroke-width: 1.8; opacity: .9; }
+.neural-labels .neural-link-label { fill: #9dcab5; font-size: 12px; }
+.neural-thought { animation-name: neural-thought; }
+.neural-thought rect { fill: #183b2e; stroke: #9ad7a7; }
+.neural-thought path { stroke: #9ad7a7; }
+.neural-thought text { fill: #e0f1df; font-size: 13px; }
+@keyframes neural-thought { 0%, 37%, 62%, 100% { opacity: 0; } 40%, 56% { opacity: 1; } }
+
+.neural-radio-request, .neural-radio-response { stroke-width: 2; }
+.neural-radio-request { stroke: #ffd295; animation-name: radio-request; }
+.neural-radio-response { stroke: #b1f8ff; animation-name: radio-response; }
+@keyframes radio-request { 0%, 9%, 16%, 100% { opacity: 0; } 10%, 15% { opacity: 1; } }
+@keyframes radio-response { 0%, 20%, 27%, 100% { opacity: 0; } 21%, 26% { opacity: 1; } }
+
+.neural-camera-product { animation-name: neural-product; }
+.neural-announcement { animation-name: neural-announcement; }
+.neural-camera-product rect, .neural-announcement rect { fill: #183b2e; stroke: #7ebf9f; }
+.neural-camera-product text, .neural-announcement text { fill: #e0f1df; font-size: 12px; }
+.neural-tag-card { fill: #f0eddf; stroke: #adbb9f; }
+.neural-tag-old, .neural-tag-new { text-anchor: middle; fill: #25342b; font-size: 12px; font-weight: 650; }
+.neural-tag-old { animation-name: neural-tag-old; }
+.neural-tag-new { animation-name: neural-tag-new; }
+.neural-tag-request { fill: #b1f8ff; animation-name: neural-tag-request; }
+.neural-bluetooth { stroke: #b1f8ff; stroke-width: 2; animation-name: neural-bluetooth; }
+@keyframes neural-product { 0%, 16%, 36%, 100% { opacity: 0; } 18%, 33% { opacity: 1; } }
+@keyframes neural-announcement { 0%, 57%, 74%, 100% { opacity: 0; } 60%, 71% { opacity: 1; } }
+@keyframes neural-tag-request { 0%, 68%, 74%, 100% { opacity: 0; } 69%, 73% { opacity: 1; } }
+@keyframes neural-bluetooth { 0%, 74%, 79%, 100% { opacity: 0; } 75%, 78% { opacity: 1; } }
+@keyframes neural-tag-old { 0%, 78% { opacity: 1; } 79%, 100% { opacity: 0; } }
+@keyframes neural-tag-new { 0%, 79% { opacity: 0; } 81%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .neural-tag-card { display: none; }
+}

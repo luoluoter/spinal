@@ -1,0 +1,155 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --parallel
+      - run: ctest --test-dir build --output-on-failure
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install -e '.[service,mcp,provision]'
+      - run: python3 port/sensecap_watcher/make_watcher_frames.py --check
+      - name: Verify MCP from the history-free source ZIP
+        run: python3 spinal-cord/check_deployment_privacy.py --generic --check-install
+      - run: make test-runtime test-extensions demo
+      - run: python3 clients/mobile/tool/macos/test_ink_signer.py
+      - run: python3 -m unittest discover -s tests -p "test_*.py"
+      - run: ./build/port/sim/body_sim build/testpattern.bmp
+      - run: python3 tests/e2e_sim.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: testpattern-${{ matrix.os }}
+          path: build/testpattern.bmp
+
+  mac-apps:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sh apps/lcd-pointer/build-app.sh "$RUNNER_TEMP/LCD147 触摸鼠标.app"
+          sh apps/voice-speaker/build-app.sh "$RUNNER_TEMP/Body 智能音箱.app"
+          codesign --verify --strict "$RUNNER_TEMP/LCD147 触摸鼠标.app"
+          codesign --verify --strict "$RUNNER_TEMP/Body 智能音箱.app"
+          xcrun swiftc -D POINTER_APP -parse-as-library apps/lcd-pointer/Pointer.swift apps/lcd-pointer/WatchdogTest.swift -o "$RUNNER_TEMP/lcd-watchdog-test"
+          "$RUNNER_TEMP/lcd-watchdog-test" > "$RUNNER_TEMP/lcd-watchdog.log"
+          test "$(awk '{print $1}' "$RUNNER_TEMP/lcd-watchdog.log" | paste -sd ',' -)" = "5,1,6,2,3,4"
+
+  source:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.boards.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: make privacy
+      - run: python3 port/sensecap_watcher/make_watcher_bark.py --check
+      - id: boards
+        run: echo "matrix=$(python3 tools/board_matrix.py)" >> "$GITHUB_OUTPUT"
+
+  firmware:
+    needs: source
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.source.outputs.matrix) }}
+    container: espressif/idf:v${{ matrix.idf }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        env:
+          BOARD: ${{ matrix.board }}
+          IDF_TARGET: ${{ matrix.target }}
+        run: |
+          source "$IDF_PATH/export.sh"
+          idf.py -C "port/$BOARD" build
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm ci
+          node --test .vitepress/theme/roadmap.test.mjs
+          npm run build:public
+          grep -Fq '/demo/START.html?lang=zh' .vitepress/dist/index.html
+          grep -Fq '/demo/START.html?lang=en' .vitepress/dist/en/index.html
+          grep -Fq "$SPINAL_INSTALL_SOURCE" .vitepress/dist/START.html
+          grep -Fq '/demo/START.html?lang=zh&amp;scene=complex' .vitepress/dist/guide/quickstart.html
+          grep -Fq '/demo/START.html?lang=en&amp;scene=complex' .vitepress/dist/en/guide/quickstart.html
+          grep -Fq "$SPINAL_INSTALL_SOURCE" .vitepress/dist/guide/quickstart.html
+          grep -Fq "$SPINAL_INSTALL_SOURCE" .vitepress/dist/en/guide/quickstart.html
+        working-directory: docs
+        env:
+          DOCS_BASE: /demo/
+          SPINAL_INSTALL_SOURCE: https://github.com/${{ github.repository }}
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clients/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+      - run: npm ci && npm test
+        working-directory: clients/mobile/tool/pi
+      - run: python3 tool/bundle_canvas.py
+      - run: flutter pub get --enforce-lockfile
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile, sign and check a drawing without a device
+        working-directory: .
+        run: |
+          python3 -m pip install Pillow
+          python3 examples/ee05_ink.py
+          python3 -m unittest discover -s tests -p test_ee05_ink_demo.py
+      - run: flutter test --no-pub
+      - run: flutter build apk --debug --target-platform android-arm64 --no-pub
+      - run: python3 tool/lcd147/check_share.py
+      - name: Verify the EE05 USB version and owner checks
+        working-directory: .
+        run: |
+          export BODY_JSON_JAR="$RUNNER_TEMP/json.jar"
+          curl -fsSL https://repo.maven.apache.org/maven2/org/json/json/20250517/json-20250517.jar -o "$BODY_JSON_JAR"
+          echo "3ea61b2a06e31edf1c91134fe9106b0ebb16628be169f3db75bc7a2b06b45796  $BODY_JSON_JAR" | sha256sum --check
+          BODY_KOTLIN_CLASSES=clients/mobile/build/app/tmp/kotlin-classes/debug bash tests/ee05_owner/check.sh
+
+  format:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: sudo apt-get update && sudo apt-get install -y clang-format
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff -U0 "$BASE"...HEAD -- core port | clang-format-diff -p1 > /tmp/format.diff
+          cat /tmp/format.diff
+          test ! -s /tmp/format.diff

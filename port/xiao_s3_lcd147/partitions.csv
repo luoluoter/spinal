@@ -1,0 +1,10 @@
+# Name,   Type, SubType, Offset,   Size,     Flags
+# 与 openring 真机分区表逐字节一致:body 只写 ota_0 槽,factory(救砖底座)永不动。
+nvs,      data, nvs,     0x9000,   0x6000,
+otadata,  data, ota,     0xf000,   0x2000,
+phy_init, data, phy,     0x11000,  0x1000,
+factory,  app,  factory, 0x20000,  0x2E0000,
+ota_0,    app,  ota_0,   0x300000, 0x320000,
+ota_1,    app,  ota_1,   0x620000, 0x320000,
+storage,   data, spiffs,  0x940000, 0x690000,
+board_apps,data, spiffs,  0xFD0000, 0x30000,

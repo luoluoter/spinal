@@ -1,0 +1,10 @@
+# Name,   Type, SubType, Offset,   Size,     Flags
+# 8MB flash(标准版 XIAO ESP32S3 实测容量,gd 芯片)。布局无重叠,总占用 0x720000 ≤ 8MB。
+# 注意:factory 缩为 1.5MB——旧 16MB 固件在此板永远 assert,救砖=重烧 8MB 版固件。
+# 烧录纪律:body 只写 ota_0(0x1A0000)+ otatool 切换,factory(救砖底座)永不触碰。
+nvs,      data, nvs,     0x9000,   0x6000,
+otadata,  data, ota,     0xf000,   0x2000,
+phy_init, data, phy,     0x11000,  0x1000,
+factory,  app,  factory, 0x20000,  0x180000,
+ota_0,    app,  ota_0,   0x1A0000, 0x2C0000,
+ota_1,    app,  ota_1,   0x460000, 0x2C0000,

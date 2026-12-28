@@ -1,0 +1,18 @@
+menu "body"
+
+    config BODY_WIFI_SSID
+        string "WiFi STA SSID"
+        default ""
+        help
+            bring-up 期凭据经构建注入(构建主机本地 sdkconfig.local,不入 git)。
+            留空 = 设备等待,不启 TCP。
+
+    config BODY_WIFI_PASS
+        string "WiFi STA password"
+        default ""
+
+    config BODY_LCD147_CLOUD_OTA
+        bool "Pull signed cloud OTA when connected to external Wi-Fi"
+        default n
+
+endmenu

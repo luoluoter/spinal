@@ -1,0 +1,10 @@
+{
+  "listen": ":8134",
+  "preview": "ws://127.0.0.1:8090",
+  "token": "REPLACE_WITH_RANDOM_TOKEN",
+  "cert": "/userdata/spinal-organ/server.crt",
+  "key": "/userdata/spinal-organ/server.key",
+  "hardwareID": "REPLACE_WITH_STABLE_DEVICE_ID",
+  "organID": "recamera",
+  "model": "recamera-onboard"
+}

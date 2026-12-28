@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水獭邮局</title>
+<link rel="stylesheet" href="./style.css">
+<main>
+  <header><h1>水獭邮局</h1><p id="status" role="status">在树下等你</p></header>
+  <canvas id="scene" width="400" height="160" tabindex="0" aria-label="桌宠场景，点击地面或按方向键移动"></canvas>
+  <div class="pet-picker" role="group" aria-label="选择桌宠">
+    <button type="button" data-pet="otter" aria-pressed="true"><span></span>水獭</button>
+    <button type="button" data-pet="cat" aria-pressed="false"><span></span>小猫</button>
+    <button type="button" data-pet="dog" aria-pressed="false"><span></span>小狗</button>
+  </div>
+  <div class="controls">
+    <label>任务摘要 <input id="summary" value="任务已完成，结果可以查看。" maxlength="200"></label>
+    <button id="walk">看它走路</button>
+    <button id="deliver">送到信箱</button>
+    <button id="inbox">查看信箱</button>
+  </div>
+  <p id="letter" hidden></p>
+  <button id="ack" hidden>已处理，通知 Agent</button>
+  <p id="hardware-status" hidden></p>
+  <details id="lcd-preview">
+    <summary>相邻 LCD 裁图预览</summary>
+    <div class="lcd-pair">
+      <canvas class="lcd-viewport" width="320" height="172" aria-label="模拟左屏"></canvas>
+      <canvas class="lcd-viewport" width="320" height="172" aria-label="模拟右屏"></canvas>
+    </div>
+  </details>
+  <details id="capture">
+    <summary>截图选区</summary>
+    <p>在画面上拖出选区。导出时，所有选区来自同一帧。</p>
+    <div class="controls"><button id="export" disabled>导出 PNG</button><button id="clear" disabled>清除选区</button></div>
+  </details>
+</main>
+<script type="module" src="./main.mjs"></script>
+</html>

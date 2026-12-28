@@ -1,0 +1,10 @@
+# Name, Type, SubType, Offset, Size, Flags
+nvs,data,nvs,0x11000,48K,
+otadata,data,ota,0x1d000,8K,
+phy_init,data,phy,0x1f000,4K,
+ota_0,app,ota_0,0x20000,4M,
+ota_1,app,ota_1,0x420000,4M,
+prod_data,data,64,0x820000,4K,
+prod_bak,data,65,0x821000,4K,
+# 预留给放不进 NVS 的大 App(文件槽)。分区表只能有线烧写,所以先占位,固件暂不使用。
+board_apps,data,spiffs,0x830000,4M,

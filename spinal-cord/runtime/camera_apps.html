@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Body 相机与设备</title>
+<style>
+:root{font:16px system-ui,sans-serif;color-scheme:dark;background:#111515;color:#eef4ed}
+*{box-sizing:border-box}body{max-width:940px;margin:0 auto;padding:32px 20px}h1{font-size:2rem;margin:0 0 20px}
+nav,.controls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}button,input,select{font:inherit;padding:10px 14px;border:1px solid #52605a;border-radius:9px}
+button{cursor:pointer;background:#293830;color:#eef4ed}button.primary,button[aria-pressed=true]{background:#a8f2b7;color:#14251a;border-color:transparent}button:disabled{opacity:.45;cursor:default}
+section{padding:22px;border:1px solid #354039;border-radius:14px;background:#1b2220}label{display:grid;gap:6px;margin:12px 0;max-width:430px}
+#view{width:100%;aspect-ratio:16/9;display:grid;place-items:center;background:#0c100e;border-radius:10px;overflow:hidden}#frame{width:100%;height:100%;object-fit:contain}
+#scanView{max-width:480px;margin:12px auto;background:#0c100e}#scanFrame{display:block;width:100%;max-height:440px;object-fit:contain}#qr{width:230px;height:auto;max-width:100%;image-rendering:pixelated}.result{min-height:1.5em;color:#c4d3c8;margin-top:14px}[hidden]{display:none!important}
+</style>
+<header><h1>Body 相机与设备</h1></header>
+<nav aria-label="应用">
+  <button data-tab="camera" aria-pressed="true">相机 App</button>
+  <button data-tab="lens" aria-pressed="false">镜头 App</button>
+  <button data-tab="onboarding" aria-pressed="false">添加设备</button>
+</nav>
+
+<section id="camera">
+  <div id="view"><span id="empty">添加镜头后取景</span><img id="frame" alt="镜头取景" hidden></div>
+  <label>镜头器官<select id="organ"></select></label>
+  <div class="controls">
+    <button id="refreshC">刷新镜头</button><button id="pairC">添加镜头</button>
+    <button id="unpairC">解除绑定</button><button class="primary" id="shoot">拍照</button>
+  </div>
+  <output id="cameraResult" class="result" aria-live="polite"></output>
+</section>
+
+<section id="lens" hidden>
+  <p>在 LCD147 相机菜单选「配对 Mac」，再把 Mac 机载相机对准屏幕上的二维码。</p>
+  <div id="scanView" hidden><img id="scanFrame" alt="Mac 机载相机扫描画面"></div>
+  <div class="controls">
+    <button class="primary" id="scanL">开始扫描</button>
+    <button id="resumeL">恢复上次配对</button>
+    <button id="stopL">停止镜头</button>
+  </div>
+  <output id="lensResult" class="result" aria-live="polite"></output>
+</section>
+
+<section id="onboarding" hidden>
+  <p>用 USB 连接 LCD147，从下方选择设备。设备固件须支持验证式 Wi-Fi 配网。</p>
+  <label>USB 设备<select id="usb"></select></label>
+  <div class="controls"><button id="refreshO">刷新设备</button><button id="startO">生成配网码</button></div>
+  <img id="qr" alt="本次脊髓配网二维码" hidden>
+  <label>从二维码读取的配网码<input id="code" autocomplete="off"></label>
+  <label>识别二维码图片<input type="file" id="qrFile" accept="image/*" capture="environment"></label>
+  <label>Wi-Fi 名称<input id="ssid" autocomplete="off"></label>
+  <label>Wi-Fi 密码<input id="password" type="password" autocomplete="new-password"></label>
+  <div class="controls"><button class="primary" id="join">加入网络</button><button id="cancel">取消配网</button></div>
+  <output id="onboardingResult" class="result" aria-live="polite"></output>
+</section>
+<script>
+const el=id=>document.getElementById(id);
+let tab="camera", bound=null, running=false, generation=0, onboarding=null, lensScan=0;
+const api=async(role, operation, data={})=>{
+  const response=await fetch("/camera/"+role,{method:"POST",cache:"no-store",
+    headers:{"X-Body-Camera":"1","Content-Type":"application/json"},
+    body:JSON.stringify({operation,...data})});
+  const result=await response.json();
+  if(!response.ok) throw new Error(result.error || "操作失败");
+  return result;
+};
+function notice(role,text){el(role+"Result").textContent=text;}
+function action(id,role,fn){
+  el(id).onclick=async()=>{el(id).disabled=true;try{await fn();}catch(e){notice(role,e.message);}finally{el(id).disabled=false;}};
+}
+async function cameraStatus(){
+  const state=await api("camera","status");
+  const selected=el("organ").value || state.organ_id;
+  el("organ").replaceChildren(new Option("选择镜头",""));
+  for(const item of state.candidates){
+    const option=new Option(item.name+" · "+item.organ_id+(item.available?"":" · 离线"),item.organ_id);
+    option.disabled=!item.available;
+    el("organ").append(option);
+  }
+  if(selected) el("organ").value=selected;
+  if(bound!==state.organ_id){bound=state.organ_id;generation++;}
+  if(bound) preview();
+}
+async function preview(){
+  if(running || tab!=="camera" || !bound) return;
+  running=true;
+  const current=generation;
+  try {
+    const image=await api("camera","preview");
+    if(current===generation && tab==="camera"){
+      el("frame").src="data:image/jpeg;base64,"+image.jpeg_base64;
+      el("frame").hidden=false;el("empty").hidden=true;
+    }
+  } catch(e){if(current===generation) notice("camera",e.message);}
+  finally{running=false;if(tab==="camera" && bound) setTimeout(preview,750);}
+}
+async function lensStatus(operation="status",data={}){
+  const info=await api("lens",operation,data);
+  notice("lens",info.running
+    ? (info.connected?"相机已连接":"等待相机连接")+" · "+info.frames+" 帧"+(info.error?" · "+info.error:"")
+    : "镜头已停止");
+}
+async function listUSB(){
+  const info=await api("onboarding","devices");
+  el("usb").replaceChildren(new Option("选择 USB 设备",""));
+  for(const item of info.devices) el("usb").append(new Option(item.label+" · "+item.usb_identity,item.usb_identity));
+  notice("onboarding",info.devices.length?"请选择目标设备":"尚未发现可配网的 LCD147");
+}
+for(const button of document.querySelectorAll("nav button")){
+  button.onclick=()=>{
+    tab=button.dataset.tab;generation++;
+    for(const current of document.querySelectorAll("nav button")){
+      const active=current===button;
+      current.setAttribute("aria-pressed",active);
+      el(current.dataset.tab).hidden=!active;
+    }
+    const update=tab==="camera"?cameraStatus:tab==="lens"?lensStatus:listUSB;
+    update().catch(e=>notice(tab,e.message));
+  };
+}
+action("refreshC","camera",cameraStatus);
+action("pairC","camera",async()=>{
+  await api("camera","pair",{organ_id:el("organ").value});
+  notice("camera","镜头已绑定");await cameraStatus();
+});
+action("unpairC","camera",async()=>{
+  await api("camera","unpair");el("frame").hidden=true;el("empty").hidden=false;
+  notice("camera","已解除镜头绑定");await cameraStatus();
+});
+action("shoot","camera",async()=>{
+  const photo=await api("camera","shutter");notice("camera","照片已保存至 "+photo.path);
+});
+action("scanL","lens",async()=>{
+  const attempt=++lensScan;
+  const until=Date.now()+45000;
+  notice("lens","正在扫描 LCD147 的配对二维码");
+  while(attempt===lensScan && tab==="lens" && Date.now()<until){
+    const result=await api("lens","scan");
+    if(result.running){
+      el("scanView").hidden=true;
+      notice("lens","已加入 LCD147 的相机热点，等待取景");
+      setTimeout(()=>{if(tab==="lens" && attempt===lensScan) lensStatus().catch(e=>notice("lens",e.message));},3000);
+      return;
+    }
+    if(attempt!==lensScan || tab!=="lens") return;
+    if(result.preview){
+      el("scanFrame").src="data:image/jpeg;base64,"+result.preview;
+      el("scanView").hidden=false;
+    }
+  }
+  if(attempt===lensScan && tab==="lens") notice("lens","未识别配对码，请让完整二维码进入画面后重试");
+});
+action("resumeL","lens",()=>lensStatus("resume"));
+action("stopL","lens",async()=>{
+  lensScan++;el("scanView").hidden=true;await lensStatus("stop");
+});
+action("refreshO","onboarding",listUSB);
+action("startO","onboarding",async()=>{
+  const info=await api("onboarding","start",{usb_identity:el("usb").value});
+  onboarding=info.session;el("code").value=info.code;
+  el("qr").src="data:image/png;base64,"+info.qr_png_base64;el("qr").hidden=false;
+  notice("onboarding","配网码有效期 "+info.expires_in+" 秒");
+});
+el("qrFile").onchange=async()=>{
+  try{
+    const file=el("qrFile").files[0];if(!file)return;
+    if(!("BarcodeDetector" in window)){
+      if(file.size>1_900_000) throw new Error("图片过大，请缩小后再识别");
+      const encoded=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result.split(",")[1]);reader.onerror=reject;
+        reader.readAsDataURL(file);
+      });
+      el("code").value=(await api("onboarding","scan",{image_base64:encoded})).code;
+      return;
+    }
+    const bitmap=await createImageBitmap(file);
+    try{
+      const matches=await new BarcodeDetector({formats:["qr_code"]}).detect(bitmap);
+      if(matches.length!==1) throw new Error("请提供一张只有一个二维码的照片");
+      el("code").value=matches[0].rawValue;
+    }finally{bitmap.close();}
+  }catch(e){notice("onboarding",e.message);}
+};
+action("join","onboarding",async()=>{
+  notice("onboarding","正在让设备加入网络并验证身份");
+  try{
+    const result=await api("onboarding","complete",{code:el("code").value,ssid:el("ssid").value,password:el("password").value});
+    notice("onboarding",result.status==="complete"?"设备已登记 · "+result.organ_id:"配网已取消");
+  }finally{el("password").value="";}
+});
+action("cancel","onboarding",async()=>{
+  if(onboarding) await api("onboarding","cancel",{session:onboarding});
+  el("qr").hidden=true;el("code").value="";notice("onboarding","已取消配网");
+});
+cameraStatus().catch(e=>notice("camera",e.message));
+</script>
+</html>

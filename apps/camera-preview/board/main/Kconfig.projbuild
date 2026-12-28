@@ -1,0 +1,8 @@
+menu "Body camera preview receiver"
+    config BODY_PREVIEW_HOST
+        string "Camera IPv4 address"
+        default ""
+    config BODY_PREVIEW_TOKEN
+        string "32-character preview pairing token"
+        default ""
+endmenu

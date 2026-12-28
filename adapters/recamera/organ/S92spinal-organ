@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+base=/userdata/spinal-organ
+pidfile=/run/spinal-recamera-organ.pid
+running() {
+    test -r "$pidfile" || return 1
+    pid=$(cat "$pidfile")
+    case "$pid" in ''|*[!0-9]*) return 1;; esac
+    test -r "/proc/$pid/cmdline" &&
+        tr '\000' '\n' <"/proc/$pid/cmdline" | grep -Fxq "$base/supervise.sh"
+}
+case "${1:-}" in
+    start)
+        test -x "$base/recamera-organ" && test -r "$base/config.json" || exit 1
+        if ! running; then
+            nohup /bin/sh "$base/supervise.sh" </dev/null >/dev/null 2>&1 &
+            echo "$!" >"$pidfile"
+        fi
+        ;;
+    stop)
+        if running; then
+            kill "$pid"
+        fi
+        rm -f "$pidfile"
+        ;;
+    *)
+        echo "Usage: $0 start|stop" >&2
+        exit 2
+        ;;
+esac

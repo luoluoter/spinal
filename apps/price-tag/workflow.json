@@ -1,0 +1,29 @@
+{
+  "name": "换商品并更新价签",
+  "purpose": "识别更换后的商品，按本次价目表播报价格，再更新蓝牙价签和远端屏幕",
+  "inputs": {
+    "previous-product": "更换前的商品名称",
+    "price-list": "本次允许使用的商品和价格"
+  },
+  "slots": {
+    "camera": {"kind": "xiao-cam"},
+    "tts": {"capability": "speech.synthesize@1"},
+    "speaker": {"capability": "audio.play@1"},
+    "tag": {"kind": "ee05", "transport": "BLE"},
+    "screen": {"kind": "lcd147", "transport": "USB", "owner": "relay"}
+  },
+  "steps": [
+    {
+      "action": "用选定相机取一张新图，对照原商品和价目表。调用 match_price_list 核对本轮唯一价格，返回 matched 后，用 preview_price_display 预览两块屏幕。两种画面均生成后再合成和播放提醒。",
+      "verify": "取得新图，商品与单一价目表项匹配，扬声器返回播放回执。"
+    },
+    {
+      "action": "用该商品和价格渲染 EE05 价签，经已验证的蓝牙连接刷新。",
+      "verify": "设备返回本次刷新票据且状态为 complete。"
+    },
+    {
+      "action": "用相同商品和价格渲染 LCD147 图，经远端所有者更新 USB 屏幕。",
+      "verify": "显示工具返回 display=acknowledged。"
+    }
+  ]
+}

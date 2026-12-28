@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="offline">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Spinal · 第一次神经信号</title>
+<script id="pixels" type="application/json">
+{
+ "colors": {
+  ".": "#0b2130",
+  "k": "#132736",
+  "m": "#64c5ce",
+  "c": "#b1f3e6",
+  "w": "#ffefc5",
+  "g": "#ffc471",
+  "o": "#ec8752",
+  "p": "#fc7975",
+  "b": "#6fdcb6",
+  "h": "#ff536f"
+ },
+ "base": [
+  [
+   2,
+   3,
+   [
+    " c",
+    "ccc",
+    " c"
+   ]
+  ],
+  [
+   33,
+   14,
+   [
+    " g",
+    "ggg",
+    " g"
+   ]
+  ],
+  [
+   6,
+   15,
+   [
+    "m"
+   ]
+  ],
+  [
+   4,
+   12,
+   [
+    "c"
+   ]
+  ],
+  [
+   34,
+   8,
+   [
+    "b"
+   ]
+  ],
+  [
+   9,
+   7,
+   [
+    "g"
+   ]
+  ],
+  [
+   31,
+   2,
+   [
+    "m"
+   ]
+  ],
+  [
+   36,
+   17,
+   [
+    "c"
+   ]
+  ],
+  [
+   24,
+   2,
+   [
+    "c"
+   ]
+  ],
+  [
+   8,
+   18,
+   [
+    "     mmmmmmmmmmmmmmm    ",
+    "  mmmmmmmmmmmmmmmmmmmmm ",
+    "     mmmmmmmmmmmmmmm    "
+   ]
+  ],
+  [
+   10,
+   2,
+   [
+    "  gg            gg  ",
+    " gwwg          gwwg ",
+    " gwowggggggggggwowg ",
+    " gwpooggggggggoopwg ",
+    " gwoogggoggoogggowg ",
+    "ggggggggoggooggggggg",
+    "gggggggggggggggggggg",
+    "gggggggggggggggggggg",
+    "gggggggggggggggggggg",
+    "gggggggggwwggggggggg",
+    "ggooopwwwwwwwwpooogg",
+    " gowwwwwwwwwwwwwwog ",
+    "  wwwwwwwwwwwwwwww  ",
+    "   owwwwwwwwwwwwo   ",
+    "   gggwwwwwwwwggg   ",
+    "  gwwwgwwwwwwgwwwg  ",
+    "  owwwoooooooowwwo  "
+   ]
+  ],
+  [
+   18,
+   11,
+   [
+    " kk ",
+    "wkkw",
+    "kwwk"
+   ]
+  ],
+  [
+   8,
+   12,
+   [
+    "wwww",
+    "    ",
+    " ww"
+   ]
+  ],
+  [
+   28,
+   12,
+   [
+    "wwww",
+    "    ",
+    " ww"
+   ]
+  ]
+ ],
+ "faces": {
+  "happy": [
+   [
+    14,
+    8,
+    [
+     " k ",
+     "k k"
+    ]
+   ],
+   [
+    23,
+    8,
+    [
+     " k ",
+     "k k"
+    ]
+   ],
+   [
+    31,
+    3,
+    [
+     "    g",
+     "  gg ",
+     "    g"
+    ]
+   ],
+   [
+    14,
+    12,
+    [
+     "pp"
+    ]
+   ],
+   [
+    24,
+    12,
+    [
+     "pp"
+    ]
+   ]
+  ],
+  "love": [
+   [
+    12,
+    7,
+    [
+     " h h ",
+     "hhhhh",
+     " hhh ",
+     "  h  "
+    ]
+   ],
+   [
+    23,
+    7,
+    [
+     " h h ",
+     "hhhhh",
+     " hhh ",
+     "  h  "
+    ]
+   ],
+   [
+    31,
+    3,
+    [
+     " p p ",
+     "ppppp",
+     " ppp ",
+     "  p  "
+    ]
+   ],
+   [
+    5,
+    8,
+    [
+     "p p",
+     "ppp",
+     " p "
+    ]
+   ]
+  ],
+  "sleep": [
+   [
+    13,
+    9,
+    [
+     "k  k",
+     " kk "
+    ]
+   ],
+   [
+    23,
+    9,
+    [
+     "k  k",
+     " kk "
+    ]
+   ],
+   [
+    18,
+    11,
+    [
+     "wwww",
+     "wkkw",
+     "wkkw"
+    ]
+   ],
+   [
+    30,
+    5,
+    [
+     "ccc",
+     " c ",
+     "ccc"
+    ]
+   ],
+   [
+    34,
+    1,
+    [
+     "bbbb",
+     "  b ",
+     " b  ",
+     "bbbb"
+    ]
+   ]
+  ]
+ }
+}
+</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#a7f7d0;--dim:#97b8b8;--line:#315957;--gold:#ffd795}
+body{background:#07191e;color:#f4f7ef;margin:0;font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100svh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 60% 39%,#14716b52,transparent 58%),radial-gradient(ellipse at 2% 96%,#092e3a,transparent 45%);z-index:-2}
+#dust{position:fixed;pointer-events:none;inset:0;z-index:-1;width:100%;height:100%}
+button,a{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}
+button{background:none;border:0;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:5px}
+header,main,footer{width:min(1040px,90%);margin:auto}
+header,footer,.row,.label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:1px solid #7ebdba2b}
+.brand{font-size:22px;font-weight:790;letter-spacing:-.9px;display:flex;align-items:center;gap:9px}
+.brand svg{width:32px;color:var(--mint)}
+small,.mono,.label{font:600 12px/1.45 ui-monospace,Menlo,monospace;letter-spacing:1px;color:var(--dim)}
+.mode{display:inline-flex;align-items:center;gap:8px;color:var(--mint);font-size:14px}
+.mode:before{content:"";height:7px;width:7px;border-radius:100%;background:currentColor;box-shadow:0 0 10px currentColor}
+#lang{color:#dfeee5;border-left:1px solid #45706a;padding-left:16px;margin-left:6px;font-size:14px}
+.intro{text-align:center;padding:clamp(18px,4vh,44px) 0 14px}
+h1{font-size:clamp(30px,4.5vw,58px);line-height:1.18;letter-spacing:-1.8px;margin:8px 0 12px;text-wrap:balance}
+p{margin:0;color:#b6d3d2;text-wrap:pretty}
+.intro small{color:var(--mint);letter-spacing:3px}
+.scene{position:relative;min-height:320px;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.wires{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
+.node{position:absolute;width:14%;text-align:center;font-weight:600;font-size:15px;line-height:1.3}
+#brain{left:5%}#cord{left:30%}
+.icon{width:80px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:auto;background:#112e36;border:1px solid #4c8c87;box-shadow:0 0 0 8px #0b242a,0 0 0 9px #315957,0 0 0 16px #4984781c,inset 0 0 26px #2f9f8e33;color:var(--mint)}
+#brain .icon{color:var(--gold);border-color:#bf9765;background:#303533;box-shadow:0 0 0 8px #142328,0 0 0 9px #816f50,0 0 45px #ecad4430}
+.icon svg{width:55%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.node span{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 23px);white-space:nowrap}
+.board{position:relative;margin-left:46%;width:40%;max-width:400px;background:linear-gradient(155deg,#325051,#0f2629 65%);padding:13px 18px 12px;border-radius:24px;border:1px solid #67978a;box-shadow:inset 0 2px 2px #d3fff331,0 6px 0 #051414,0 7px 0 #365855,0 18px 45px #020f1490,0 0 80px #6efccc19}
+.board:before,.board:after{content:"";position:absolute;right:-5px;top:25%;height:14%;width:4px;background:#e2b56b;border-radius:0 3px 3px 0}
+.board:after{top:65%;background:#628d83}
+.display{border:7px solid #071016;border-radius:13px;overflow:hidden;box-shadow:0 1px 1px #b6f8e044}
+canvas{image-rendering:pixelated;width:100%;height:auto;display:block}
+.label{padding:12px 3px 0;font-size:11px}
+.label b{font-weight:500;color:var(--mint);letter-spacing:.3px}
+.choices{display:flex;justify-content:center;gap:12px;margin:10px auto 20px}
+.choice{padding:13px 23px;min-width:134px;background:#102a2f;border:1px solid #416665;border-radius:40px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:9px;transition:background-color .2s,transform .2s}
+.choice svg{width:21px;height:21px;fill:currentColor}
+.choice:hover{transform:translateY(-2px);border-color:var(--mint)}
+.choice[aria-pressed=true]{background:var(--mint);color:#0a2926;border-color:var(--mint);box-shadow:0 0 20px #a0eec222}
+.choice:disabled{cursor:wait}
+#status{min-height:46px;color:var(--mint);text-align:center;font-size:15px}
+footer{border-top:1px solid #7ebdba2b;margin-top:22px;padding:22px 0;color:var(--dim);font-size:14px;flex-wrap:wrap}
+#copy,#hardware{color:var(--mint);font-weight:600;text-decoration:none}
+#copy:hover,#hardware:hover{text-decoration:underline}
+#prompt{background:#081a20;border:1px solid var(--line);border-radius:12px;padding:14px 18px;max-width:100%;margin:4px 0;user-select:all;color:#dbf5e7;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(min-width:711px) and (max-height:790px){
+header{padding:14px 0}.intro{padding:16px 0 6px}.scene{min-height:290px}
+footer{margin-top:10px;padding:13px 0}
+}
+@media(max-width:710px){
+header{padding:14px 0}.brand{font-size:19px}.brand svg{width:26px}.mode,#lang{font-size:12px}
+h1{letter-spacing:-1px;font-size:clamp(24px,7vw,35px)}.intro{padding-top:24px}.intro p{font-size:14px}
+.scene{min-height:0;display:grid;grid-template-columns:1fr 1fr;width:min(100%,420px);margin:auto;padding:10px 0 22px;row-gap:54px}
+.node{position:relative!important;left:auto!important;width:auto;font-size:13px}.node span{top:calc(100% + 11px);background:#0b262c;border-radius:8px;padding:1px 5px}
+.icon{width:50px}.board{width:91%;margin:auto;grid-column:1/-1;padding:10px 12px 9px;border-radius:18px}.label{font-size:10px;padding-top:8px}
+.choices{gap:6px;margin:14px 0}.choice{padding:11px 5px;min-width:0;flex:1;font-size:14px;gap:5px}.choice svg{width:16px;height:16px}
+footer{justify-content:center;padding-top:14px;text-align:center;font-size:13px;margin-top:5px}#status{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.choice{transition:none}}
+/* One switch for both the offline page and the installed MCP preview. */
+header{display:grid;grid-template-columns:1fr auto 1fr;padding-block:14px}
+header .row{justify-self:end}
+.scenes{display:flex;gap:5px;background:#05171ca8;padding:4px;border:1px solid #315957;border-radius:30px}
+.scenes button{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:25px;padding:8px 18px;font-size:14px;font-weight:600;color:var(--dim)}
+.scenes button[aria-pressed=true]{color:var(--mint);background:#193e3e;box-shadow:inset 0 0 0 1px #95f6cb5c}
+.scenes svg{width:24px;fill:#0e262a;stroke:currentColor;stroke-width:1.7}
+body[data-scene=complex] .intro{padding:clamp(12px,2vh,24px) 0 0}
+body[data-scene=complex] h1{font-size:clamp(26px,3.4vw,46px);margin:5px 0 8px}
+body[data-scene=complex] footer{margin-top:4px;padding:14px 0}
+#network{position:relative;isolation:isolate;width:100%;height:clamp(388px,48svh,502px);margin:12px auto}
+#network:before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse closest-side at 42% 50%,#69ffd31a,transparent)}
+#network .wires{pointer-events:none}
+#cables path{fill:none;stroke-width:1.7;stroke-linecap:round}
+#cables .off{stroke:#7caead66;stroke-dasharray:2 7}
+#cables .source{stroke:#ffd795ac}
+#cables .target{stroke:#8bf8d39c}
+#cables .packet{stroke:#d3ffe9;stroke-width:3;filter:drop-shadow(0 0 5px #3cfdc8)}
+#cables .packet.ack{stroke:#ffe1ad;filter:drop-shadow(0 0 5px #ffc06b)}
+#network svg:not(.wires){fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.port,#hub,.via{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
+.port{--tint:var(--mint);color:var(--tint);gap:12px;font-size:16px;line-height:1.25;transition:color .2s}
+.port small,#hub strong,.via{letter-spacing:0}
+.port small{font:500 13px/1.35 system-ui,sans-serif;color:inherit}
+.port strong{font-weight:640;color:#edf9ef}
+.port[aria-pressed=false]{color:#8ba4aa}
+.port[aria-pressed=false] strong{color:#acc5c8}
+.input{--tint:var(--gold);left:13%;display:grid;text-align:left;grid-template-columns:auto 1fr;column-gap:17px;row-gap:4px;width:168px}
+.input strong{align-self:end}
+.input small{align-self:start}
+#camera{top:16%}#tilt{top:50%}#voice{top:84%}
+.jack{width:68px;height:68px;display:grid;place-items:center;border-radius:50%;position:relative;grid-row:span 2;background:#102930;border:1px solid #44616a;box-shadow:0 0 0 5px #0b2026,0 0 0 6px #28464b;transition:box-shadow .2s,transform .2s}
+.jack svg{width:65%}
+.port[aria-pressed=true] .jack{border-color:currentColor;background:#143338;box-shadow:0 0 0 5px #0b2026,0 0 0 6px currentColor,0 0 30px color-mix(in srgb,currentColor 22%,transparent)}
+.input[aria-pressed=true] .jack{background:#323634}
+.jack:after{content:'+';display:grid;place-items:center;position:absolute;right:-6px;bottom:-4px;width:21px;height:21px;border-radius:50%;background:#233e46;border:1px solid currentColor;box-shadow:0 0 0 3px #0c252a;font:bold 16px/1 system-ui}
+[aria-pressed=true]>.jack:after{content:'✓';color:#0c2828;background:var(--tint);border-color:var(--tint);font-size:14px}
+#hub{left:42%;top:50%;flex-direction:column;gap:18px;isolation:isolate}
+#hub .icon{width:clamp(72px,8vw,90px)}
+#hub .icon:before,#hub .icon:after{content:"";position:absolute;z-index:-1;border-radius:50%;width:165%;aspect-ratio:1;border:1px solid #92fad72b;pointer-events:none}
+#hub .icon:after{width:230%;border-style:dashed;opacity:.6}
+#hub strong{white-space:nowrap;font-size:15px;line-height:1.3;color:var(--mint);text-shadow:0 0 5px #041c24}
+.output{left:86%;flex-direction:column;gap:3px;white-space:nowrap}
+.output .jack{margin-bottom:10px}
+#ink{top:24%}#tone{top:76%}
+#ink .jack{width:clamp(128px,15.5vw,176px);height:auto;padding:6px;border-radius:12px}
+#paper{background:#d9e7d6;border-radius:6px}
+#tone .jack{width:clamp(120px,13vw,155px);height:68px;border-radius:16px;display:flex;justify-content:center;gap:7px}
+#tone svg{width:32%}
+#meter{display:flex;gap:3px;align-items:center;height:36px;width:44%}
+#meter i{flex:1;height:var(--level);background:currentColor;border-radius:3px}
+.output[aria-pressed=false] .jack>*{opacity:.36}
+.via{left:64%;font-size:13px;gap:6px;padding:7px 10px;background:#0d292e;color:#b8d2d2;line-height:1.3}
+#route{color:var(--mint);border-radius:16px;border:1px solid #458779;min-height:42px;white-space:nowrap}
+#route svg{width:16px}
+#route[aria-pressed=false] svg{display:none}
+#route b{font-size:17px;font-weight:500}
+#route:disabled,#usb.off{color:var(--dim);border-color:var(--line);opacity:.8}
+#usb{font:12px ui-monospace,monospace;letter-spacing:1px;border-radius:10px}
+#fire{display:flex;gap:10px;align-items:center;justify-content:center;border-radius:40px;background:var(--mint);color:#0a2926;font-weight:680;margin:8px auto 12px;min-width:200px;min-height:48px;padding:10px 28px}
+#fire svg{fill:currentColor;width:18px}
+#fire:disabled{background:#184047;color:#a4c8c6;cursor:default}
+#network[data-running=true] .port{cursor:wait}
+#network .received .jack{animation:receive .48s ease-out}
+#network .received #meter i{animation:peak .24s ease-in-out 3 alternate;animation-delay:var(--lag)}
+@keyframes receive{40%{box-shadow:0 0 0 6px #b6ffda,0 0 60px #83f5c59c}}
+@keyframes peak{to{transform:scaleY(.18)}}
+@media(hover:hover){
+  .port:not(:disabled):hover .jack{transform:scale(1.06)}
+  #fire:not(:disabled):hover,#route:not(:disabled):hover,.scenes button:hover{filter:brightness(1.2)}
+}
+@media(min-width:711px) and (max-width:940px){
+  .input{column-gap:11px;left:14%;font-size:14px;width:140px}
+  .input .jack{width:53px;height:53px}
+  #route{padding-inline:6px;gap:4px;font-size:12px}
+  header .row{gap:6px}
+  .scenes button{padding-inline:10px}
+  .mode,#lang{font-size:12px}
+}
+@media(max-width:710px){
+  header{display:flex;flex-wrap:wrap;gap:10px;padding:10px 0}
+  .scenes{order:3;width:min(100%,380px);margin:auto;flex-basis:100%;padding:3px}
+  .scenes button{flex:1;font-size:13px;padding:7px 0}
+  .scenes svg{width:21px}
+  .intro{padding-top:12px}
+  .intro small{display:none}
+  #network{height:clamp(380px,51svh,490px);max-width:480px;margin:12px auto 5px}
+  #network:before{background:radial-gradient(ellipse closest-side,#69ffd31a,transparent)}
+  .input{display:flex;text-align:center;flex-direction:column;width:31%;gap:1px}
+  #camera,#tilt,#voice{top:12.5%}
+  #camera{left:16%}#tilt{left:50%}#voice{left:84%}
+  .input .jack{width:clamp(44px,11vw,56px);height:auto;aspect-ratio:1;margin-bottom:9px}
+  .jack:after{width:18px;height:18px;right:-7px;bottom:-4px}
+  .port strong{align-self:center;font-size:clamp(12px,3.4vw,15px)}
+  .port small{align-self:center;font-size:12px}
+  #hub{left:50%;top:41.5%;gap:9px}
+  #hub .icon{width:53px}
+  #hub .icon:before{width:90px}#hub .icon:after{width:120px}
+  #hub strong{font-size:13px;background:#0e302f;padding:1px 4px;border-radius:5px}
+  #ink,#tone{top:83%;gap:1px}
+  #ink,.via{left:23.5%}#tone,#usb{left:76.5%}
+  .output .jack{margin-bottom:8px}
+  #ink .jack{width:clamp(110px,31vw,148px);padding:4px}
+  #tone .jack{width:clamp(106px,30vw,142px);height:clamp(68px,19vw,88px)}
+  #route{font-size:12px;gap:4px;padding:5px 9px;min-height:36px}
+  #fire{font-size:15px;min-height:45px;margin:6px auto 10px}
+  #status{min-height:40px;line-height:1.45}
+}
+@media(max-height:680px){
+  header{padding-block:6px}
+  .intro small{display:none}
+  body[data-scene=complex] .intro{padding-top:4px}
+  body[data-scene=complex] h1{font-size:24px;margin-block:3px}
+  .intro p{font-size:13px}
+  #network{margin-block:6px}
+  #fire{min-height:42px;padding-block:7px}
+}
+@media(max-height:600px) and (max-width:710px){
+  body[data-scene=complex] h1{position:absolute;inset:0 auto auto 0;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+  header{gap:5px}
+  .scenes button{padding-block:5px}
+  #network{height:364px}
+  #ink .jack{width:110px}
+  #tone .jack{height:68px}
+}
+@media(prefers-reduced-motion:reduce){
+  .port,.jack{transition:none}
+  #network .received .jack,#network .received #meter i{animation:none}
+}
+</style>
+</head>
+<body>
+<svg id="dust" aria-hidden="true"><defs><pattern id="stars" width="345" height="275" patternUnits="userSpaceOnUse"></pattern></defs><rect width="100%" height="100%" fill="url(#stars)"/></svg>
+<header>
+<div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l10 10 10-10M16 16v10"/><g fill="currentColor"><circle cx="6" cy="6" r="3"/><circle cx="26" cy="6" r="3"/><circle cx="16" cy="16" r="4"/><circle cx="16" cy="26" r="3"/></g></svg>Spinal.</div>
+<div class="scenes" role="group">
+  <button data-scene="simple" aria-controls="simple"><svg viewBox="0 0 28 18" aria-hidden="true"><path d="M5 9h18"/><circle cx="4" cy="9" r="3"/><circle cx="24" cy="9" r="3"/></svg><span>简单场景</span></button>
+  <button data-scene="complex" aria-controls="lab"><svg viewBox="0 0 28 18" aria-hidden="true"><path d="M5 9C17 9 12 4 21 4M5 9c12 0 7 5 16 5"/><circle cx="4" cy="9" r="3"/><circle cx="24" cy="4" r="3"/><circle cx="24" cy="14" r="3"/></svg><span>复杂场景</span></button>
+</div>
+<div class="row"><span class="mode" id="mode"></span><button id="lang">EN</button></div>
+</header>
+<main>
+<div class="intro">
+<small id="level">01 / FIRST SIGNAL</small>
+<h1 id="headline">给小屏发个表情</h1>
+<p id="sub"></p>
+</div>
+<section id="simple" aria-labelledby="headline">
+<div class="scene" id="scene">
+<svg class="wires" aria-hidden="true">
+<path id="wire" stroke="#559d91" opacity=".8" fill="none" stroke-dasharray="3 6" stroke-width="2"/>
+<path id="trail" stroke="#b5ffdc" stroke-width="2" fill="none"/>
+<circle id="pulse" r="5" fill="#d3ffe9" opacity="0" style="filter:drop-shadow(0 0 6px #48efbe)"/>
+</svg>
+<div class="node" id="brain"><div class="icon"><svg viewBox="0 0 36 36"><path d="M17 7C14 1 7 4 8 10C2 11 1 19 6 22C4 28 12 34 17 29ZM19 7C22 1 29 4 28 10C34 11 35 19 30 22C32 28 24 34 19 29ZM8 10Q14 10 13 16M6 22Q11 22 11 18M28 10Q22 10 23 16M30 22Q25 22 25 18"/></svg></div><span id="agent">AI 助手</span></div>
+<div class="node" id="cord"><div class="icon"><svg id="cord-symbol" viewBox="0 0 36 36"><path d="M18 4V32M8 11L18 18 28 11M10 28L18 23 26 28"/><g fill="currentColor"><circle cx="18" cy="4" r="2.5"/><circle cx="8" cy="11" r="2.5"/><circle cx="28" cy="11" r="2.5"/><circle cx="18" cy="18" r="3.5"/><circle cx="10" cy="28" r="2.5"/><circle cx="26" cy="28" r="2.5"/></g></svg></div><span id="spine">脊髓 MCP</span></div>
+<div class="board" id="board"><div class="display"><canvas id="screen" width="320" height="172" role="img"></canvas></div><div class="label"><b id="panel">虚拟屏</b>LCD147 · 320 × 172</div></div>
+</div>
+<div class="choices">
+<button class="choice" data-mood="happy"><svg viewBox="0 0 20 20"><path d="M2 8V5h2V3h3v2h2v3H7V6H4v2Zm9 0V5h2V3h3v2h2v3h-2V6h-3v2Zm-8 3h3v2h8v-2h3v3h-2v2H5v-2H3Z"/></svg><span>开心</span></button>
+<button class="choice" data-mood="love"><svg viewBox="0 0 20 20"><path d="M1 5h2V3h5v2h4V3h5v2h2v6h-2v2h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3v-2H1Z"/></svg><span>比心</span></button>
+<button class="choice" data-mood="sleep"><svg viewBox="0 0 20 20"><path d="M9 1C-4 5 1 23 14 18Q18 16 19 13C9 16 5 7 9 1Z"/></svg><span>打盹</span></button>
+</div>
+</section>
+<section id="lab" hidden aria-labelledby="headline">
+  <div id="network">
+    <svg id="cables" class="wires" aria-hidden="true"></svg>
+    <button class="port input" id="camera" data-input="camera">
+      <span class="jack">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="6" y="8" width="36" height="32" rx="6"/>
+          <circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="7"/>
+          <path d="M20 24a4 4 0 0 1 4-4M36 13h1M11 35h1"/>
+        </svg>
+      </span>
+      <strong>XIAO Cam</strong><small></small>
+    </button>
+    <button class="port input" id="tilt" data-input="tilt">
+      <span class="jack">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <g transform="rotate(-22 24 24)"><rect x="9" y="14" width="30" height="20" rx="4"/>
+          <path d="M13 24h5l3-5 5 10 3-5h6"/></g>
+          <path d="M4 16Q7 8 17 6m14 36q9-2 13-10M2 11l2 5 5-1m30 18 5-1 1 5"/>
+        </svg>
+      </span>
+      <strong>LCD147</strong><small></small>
+    </button>
+    <button class="port input" id="voice" data-input="voice">
+      <span class="jack">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="5" y="7" width="36" height="34" rx="15"/>
+          <path d="M44 14v7M12 24h1m4-4v8m6-13v18m6-14v10m5-5h1"/>
+        </svg>
+      </span>
+      <strong>Watcher</strong><small></small>
+    </button>
+    <div id="hub">
+      <span class="icon"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#cord-symbol"/></svg></span>
+      <strong></strong>
+    </div>
+    <button id="route" class="via">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9q10-10 20 0M6 13q6-6 12 0M10 17q2-2 4 0M12 20h.1"/></svg>
+      <span></span><b aria-hidden="true">⇄</b>
+    </button>
+    <span id="usb" class="via">USB</span>
+    <button class="port output" id="ink" data-output="ink">
+      <span class="jack"><canvas id="paper" width="200" height="120" aria-hidden="true"></canvas></span>
+      <strong>EE05</strong><small></small>
+    </button>
+    <button class="port output" id="tone" data-output="tone">
+      <span class="jack">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M5 18h8L24 9v30L13 30H5Z"/>
+          <path d="M30 17q7 7 0 14m5-20q13 13 0 26"/>
+        </svg>
+        <span id="meter" aria-hidden="true"></span>
+      </span>
+      <strong>Sticky</strong><small></small>
+    </button>
+  </div>
+  <button id="fire"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7Z"/></svg><span></span></button>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+<noscript>请启用浏览器的 JavaScript 来试玩。 Enable JavaScript to try the virtual screen.</noscript>
+</main>
+<footer>
+<span id="tip"></span><button id="copy"></button><a href="/nervous-system/" id="hardware" hidden></a>
+<p id="prompt" hidden></p>
+</footer>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const live = document.documentElement.dataset.mode === 'mcp'
+const params = new URLSearchParams(location.search)
+let en = (params.get('lang') || navigator.language).toLowerCase().startsWith('en')
+const spec = JSON.parse($('pixels').textContent)
+const options = Array.from(document.querySelectorAll('.choice'))
+const context = $('screen').getContext('2d', {willReadFrequently:true})
+let active = Object.prototype.hasOwnProperty.call(spec.faces, params.get('mood')) ? params.get('mood') : 'happy'
+let busy = false, sent = false, failed = false
+const tr = (cn,eng) => en ? eng : cn
+const word = mood => ({happy:tr('开心','Smile'), love:tr('比心','Love'), sleep:tr('打盹','Sleep')})[mood]
+
+function renderText(){
+  document.documentElement.lang = en ? 'en' : 'zh-CN'
+  document.title = tr('Spinal · 第一次神经信号','Spinal · First signal')
+  $('mode').textContent = live ? tr('本机 MCP · 虚拟屏','Local MCP · Virtual') : tr('离线试玩','Offline demo')
+  $('lang').textContent = tr('EN','中文')
+  $('headline').textContent = tr('给小屏发个表情','Send a smile to the screen')
+  $('sub').textContent = live ? tr('点一个表情，脊髓会生成画面并回传给你。','Pick an emotion. Your local MCP server will render and return the image.') :
+    tr('点一个表情，看看信号怎么走。无需安装，也不会连接真机。','Pick a mood to simulate a signal. No setup, network or real device needed.')
+  $('agent').textContent = tr('AI 助手','AI agent')
+  $('spine').textContent = tr('脊髓 MCP','Spinal MCP')
+  $('panel').textContent = tr('虚拟屏','VIRTUAL')
+  $('screen').setAttribute('aria-label',tr('像素小猫 · ','Pixel cat · ') + word(active))
+  $('tip').textContent = live ? tr('想试试真实设备？','Ready to try a real device?') :
+    tr('想接入真实设备？把安装指令发给你的 AI 助手。','Ready for real devices? Send the setup prompt to your AI assistant.')
+  $('hardware').hidden = !live
+  $('hardware').textContent = tr('查看本机神经地图 →','Open local map →')
+  $('copy').hidden = live
+  $('copy').textContent = tr('复制安装指令 ↗','Copy setup prompt ↗')
+  $('prompt').hidden = true
+  options.forEach(b=>{
+    b.querySelector('span').textContent=word(b.dataset.mood)
+    b.setAttribute('aria-pressed',String(b.dataset.mood===active))
+    b.disabled=busy
+  })
+  $('status').textContent = busy ? tr('信号传递中…','Sending…') :
+    failed ? tr('本机 MCP 没有返回可验证的画面。请确认服务已启动，点表情重试。','No verified image from local MCP. Check your server and try again.') :
+    !sent ? tr('点一个表情，发出第一条信号','Choose a mood to send your first signal') :
+    (live ? tr('已核对本机 MCP 回传画面','Local MCP image verified') : tr('模拟回执 · 虚拟屏已显示','Simulated receipt · Displayed')) + '  /  ' + word(active)
+  updateScene()
+}
+function paint(mood,colors=spec.colors){
+  const panel=document.createElement('canvas')
+  panel.width=320; panel.height=172
+  const ctx=panel.getContext('2d')
+  ctx.fillStyle=colors['.']; ctx.fillRect(0,0,320,172)
+  for(const [left,top,rows] of [...spec.base,...spec.faces[mood]]){
+    rows.forEach((row,j)=>Array.from(row).forEach((symbol,i)=>{
+      if(symbol===' ') return
+      ctx.fillStyle=colors[symbol]
+      ctx.fillRect((left+i)*8,2+(top+j)*8,8,8)
+    }))
+  }
+  return panel
+}
+// Only the installed service sets data-mode=mcp. The offline copy never probes localhost.
+async function receive(mood){
+  const stop = new AbortController()
+  const timer = setTimeout(()=>stop.abort(),8000)
+  const headers={'Content-Type':'application/json', Accept:'application/json, text/event-stream'}
+  let id=0
+  async function rpc(method,params,notice=false){
+    const res=await fetch('/mcp',{method:'POST',headers,signal:stop.signal,
+      body:JSON.stringify({jsonrpc:'2.0',method,params,...(notice?{}:{id:++id})})})
+    if(!res.ok) throw Error('MCP')
+    if(method==='initialize')headers['Mcp-Session-Id']=res.headers.get('Mcp-Session-Id')
+    if(!notice){
+      const value=(await res.json()).result
+      if(!value||value.isError) throw Error('MCP')
+      return value
+    }
+  }
+  try{
+    const version=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'spinal-first-signal',version:'1'}})
+    headers['MCP-Protocol-Version']=version.protocolVersion
+    await rpc('notifications/initialized',{},true)
+    const result=await rpc('tools/call',{name:'first_signal',arguments:{mood}})
+    const receipt=result.structuredContent || JSON.parse(result.content[0].text)
+    if(!receipt.simulated || !receipt.verified || receipt.mood!==mood || receipt.width!==320 || receipt.height!==172)throw Error('receipt')
+    const response=await fetch('./'+mood+'.png',{signal:stop.signal,cache:'no-store'})
+    const bytes=await response.arrayBuffer()
+    const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
+    if(Array.from(hash,n=>n.toString(16).padStart(2,'0')).join('')!==receipt.sha256)throw Error('digest')
+    return await createImageBitmap(new Blob([bytes],{type:'image/png'}))
+  }finally{
+    clearTimeout(timer)
+    if(headers['Mcp-Session-Id'])fetch('/mcp',{method:'DELETE',headers}).catch(()=>{})
+  }
+}
+function layout(){
+  const origin=$('scene').getBoundingClientRect()
+  function pos(el,x=.5,y=.5){
+    const r=el.getBoundingClientRect()
+    return [r.left-origin.left+r.width*x,r.top-origin.top+r.height*y]
+  }
+  const start=pos($('brain').firstElementChild), mid=pos($('cord').firstElementChild)
+  const small=matchMedia('(max-width:710px)').matches
+  const end=pos($('board'),small ? .82 : 0, small ? 0 : .5)
+  const path='M'+start+' L'+mid+(small?' Q'+[mid[0]+56,mid[1]+40]+' '+end:' L'+end)
+  $('wire').setAttribute('d',path);$('trail').setAttribute('d',path)
+}
+function signal(back){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve()
+  const path=$('wire'),dot=$('pulse'),trail=$('trail')
+  const length=path.getTotalLength()
+  const start=performance.now()
+  return new Promise(resolve=>{
+    function tick(t){
+      const f=Math.max(0,Math.min(1,(t-start)/(back?430:680)))
+      const distance=(back?1-f:f)*length
+      const pt=path.getPointAtLength(distance)
+      dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y)
+      dot.setAttribute('opacity',f===1?0:1)
+      trail.setAttribute('stroke-dasharray',distance+' '+(length+1))
+      trail.setAttribute('opacity',f===1?0:.82)
+      if(f<1)requestAnimationFrame(tick)
+      else resolve()
+    }
+    requestAnimationFrame(tick)
+  })
+}
+async function send(mood){
+  if(busy)return
+  busy=true;failed=false;renderText()
+  try{
+    const [result]=await Promise.allSettled([live?receive(mood):paint(mood),signal(false)])
+    if(result.status!=='fulfilled')throw result.reason
+    context.drawImage(result.value,0,0)
+    result.value.close?.()
+    active=mood;sent=true
+    await signal(true)
+  }catch{failed=true}
+  finally{busy=false;renderText()}
+}
+// The wiring lab is always a browser simulation, even on the local MCP preview page.
+const scenes = [...document.querySelectorAll('.scenes button')]
+const sockets = [...document.querySelectorAll('#network .port')]
+const inputNames = {camera:'XIAO Cam', tilt:'LCD147', voice:'Watcher'}
+const outputs = new Set(['ink','tone'])
+let complex = params.get('scene') === 'complex'
+let source = 'camera', wireless = true, turn = 0, last = null, running = false
+let audio, interrupted = false
+const kind = () => ({
+  camera:tr('拍一张猫照','Snap a cat photo'),
+  tilt:tr('摇一摇掷骰子','Shake to roll'),
+  voice:tr('模拟说「晚安」','Say “Good night”')
+})[source]
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+function rememberScene(){
+  const url = new URL(location.href)
+  url.searchParams.set('lang',en ? 'en':'zh')
+  if(complex) url.searchParams.set('scene','complex')
+  else url.searchParams.delete('scene')
+  try{ history.replaceState(history.state,'',url) }catch{ /* A file: URL may be read-only. */ }
+}
+function updateScene(){
+  document.body.dataset.scene = complex ? 'complex':'simple'
+  $('simple').hidden = complex
+  $('lab').hidden = !complex
+  document.querySelector('.scenes').setAttribute('aria-label',tr('演示场景','Demo scene'))
+  scenes.forEach(b=>{
+    const advanced = b.dataset.scene==='complex'
+    b.setAttribute('aria-pressed',String(advanced===complex))
+    b.querySelector('span').textContent = advanced ? tr('复杂场景','Complex') : tr('简单场景','Simple')
+  })
+  $('level').textContent=complex?'02 / ORGAN NETWORK':'01 / FIRST SIGNAL'
+  if(!complex)return
+  document.title=tr('Spinal · 器官联动','Spinal · Organ network')
+  $('mode').textContent=tr('离线模拟','Offline simulation')
+  $('headline').textContent=tr('把器官连起来','Connect your organs')
+  $('sub').textContent=tr('选一个输入，点选输出接线。点 ⇄ 切换接法。','Pick an input and tap outputs to connect. Use ⇄ to change the route.')
+  document.querySelector('#hub strong').textContent=$('spine').textContent
+  const labels = {
+    camera:tr('拍照','Photo'), tilt:tr('摇动','Motion'), voice:tr('语音','Voice'),
+    ink:tr('墨水屏','E-paper'), tone:tr('蜂鸣器','Buzzer')
+  }
+  for(const button of sockets){
+    const input = button.dataset.input
+    const connected = input ? source===input : outputs.has(button.id)
+    const verb = input ? tr('选择输入','Select input') : connected ? tr('断开','Disconnect') : tr('连接','Connect')
+    const name = button.querySelector('strong').textContent
+    button.setAttribute('aria-pressed',String(connected))
+    button.setAttribute('aria-label',verb+' · '+name+' '+labels[button.id])
+    button.querySelector('small').textContent=labels[button.id]
+    button.disabled=running
+  }
+  $('route').disabled=running || !outputs.has('ink')
+  $('route').setAttribute('aria-pressed',String(wireless))
+  $('route').querySelector('span').textContent=wireless ? tr('无线神经节','Wi-Fi relay') : tr('USB 直连','Direct USB')
+  $('route').title=wireless ? tr('切换到 USB 直连','Switch to direct USB') : tr('经无线神经节转发','Switch to Wi-Fi relay')
+  $('usb').classList.toggle('off',!outputs.has('tone'))
+  $('network').dataset.running=String(running)
+  $('fire').disabled=running || !outputs.size
+  $('fire').querySelector('span').textContent=running?tr('信号传递中…','Sending…'):kind()
+  $('status').textContent = statusText()
+}
+function statusText(){
+  if(!outputs.size) return tr('点 EE05 或 Sticky，接上一个输出器官。','Tap EE05 or Sticky to connect an output.')
+  if(running) return tr('等待器官回执…','Waiting for the replies…')
+  if(!last) return tr('摄像头和麦克风均未开启。','Camera and mic stay off.')+
+    (outputs.has('tone') ? tr('Sticky 会响铃。',' Sticky plays a chime.') : '')
+  const result = {camera:tr('猫照','Photo')+' #'+last.number,tilt:tr('掷出 ','Rolled ')+last.roll,voice:tr('晚安','Good night')}[source]
+  const replies=[]
+  if(outputs.has('ink'))replies.push(tr('EE05 已刷屏','EE05 refreshed'))
+  if(outputs.has('tone'))replies.push(last.sound ? tr('Sticky 响铃','Sticky chimed') : tr('Sticky 静音演示','Sticky visual only'))
+  return tr('模拟回执','Simulated')+' · '+result+' · '+replies.join(' + ')
+}
+
+// Positions are measured on the actual buttons. The same links serve both layouts.
+const links = new Map()
+for(const id of [...Object.keys(inputNames),'ink','tone']){
+  const line = document.createElementNS('http://www.w3.org/2000/svg','path')
+  const packet = line.cloneNode()
+  packet.setAttribute('pathLength','100')
+  packet.setAttribute('stroke-dasharray','22 120')
+  packet.setAttribute('visibility','hidden')
+  $('cables').append(line,packet)
+  links.set(id,{line,packet})
+}
+function wireLab(){
+  const rect = $('network').getBoundingClientRect()
+  if(!rect.width)return
+  const vertical = matchMedia('(max-width:710px)').matches
+  const point = (el,x=.5,y=.5)=>{
+    const r=el.getBoundingClientRect()
+    return [r.x-rect.x+x*r.width,r.y-rect.y+y*r.height]
+  }
+  function cable(from,to){
+    const [x,y]=from,[u,v]=to
+    const mid=vertical ? (y+v)/2 : (x+u)/2
+    return vertical ? 'M'+from+' C'+[x,mid]+' '+[u,mid]+' '+to :
+      'M'+from+' C'+[mid,y]+' '+[mid,v]+' '+to
+  }
+  const center=point(document.querySelector('#hub .icon'))
+  for(const [id,{line,packet}] of links){
+    const input=!!inputNames[id]
+    const enabled=input?source===id:outputs.has(id)
+    const socket=$(id).querySelector('.jack')
+    let path
+    if(input){
+      const start=vertical ? point($(id),.5,1) : point($(id),1.045,.5)
+      path=cable(start,center)
+    }else{
+      const end=point(socket)
+      const via=id==='ink' ? $('route'):$('usb')
+      const x=vertical?end[0]:rect.width*.64
+      const y=vertical?rect.height*.597:end[1]
+      via.style.left=x+'px'
+      via.style.top=y+'px'
+      // Wireless sends pass through the relay. Direct links take a single curve.
+      const relay=id==='ink' && wireless
+      path=relay ? cable(center,[x,y])+' L'+end : cable(center,end)
+      if(!relay){
+        if(vertical) via.style.left=(end[0]+(center[0]-end[0])*.38)+'px'
+        else via.style.top=(end[1]+(center[1]-end[1])*.5)+'px'
+      }
+    }
+    line.setAttribute('class',enabled?(input?'source':'target'):'off')
+    for(const el of [line,packet])el.setAttribute('d',path)
+  }
+}
+async function transmit(ids,back=false){
+  if(reduced.matches)return
+  const jobs=ids.map(async id=>{
+    const {packet}=links.get(id)
+    packet.setAttribute('class',back?'packet ack':'packet')
+    packet.setAttribute('visibility','visible')
+    const length=(id==='ink' && wireless)?570:410
+    try{
+      const animation=packet.animate([{strokeDashoffset:22},{strokeDashoffset:-100}],
+        {duration:length,direction:back?'reverse':'normal',easing:'ease-in-out'})
+      await animation.finished
+    }finally{packet.setAttribute('visibility','hidden')}
+  })
+  await Promise.allSettled(jobs)
+}
+
+const paper=$('paper').getContext('2d')
+function postcard(event){
+  paper.fillStyle='#dbe4ce'
+  paper.fillRect(0,0,200,120)
+  paper.fillStyle='#193137'
+  if(event?.roll){
+    const d=event.roll
+    paper.strokeStyle='#193137'
+    paper.lineWidth=4
+    paper.strokeRect(54,14,92,92)
+    const dots = [[0,0],[1,1],[0,1],[1,0],[0,.5],[1,.5]].slice(0,d-d%2)
+    if(d%2)dots.push([.5,.5])
+    for(const [x,y] of dots){
+      paper.beginPath()
+      paper.arc(72+56*x,32+56*y,7,0,Math.PI*2)
+      paper.fill()
+    }
+    return
+  }
+  // Use the first-signal artwork with a two-bit e-paper palette.
+  const image=paint(event?.mood || 'happy',{
+    '.':'#dbe4ce',k:'#193137',m:'#829783',c:'#829783',w:'#bacab0',
+    g:'#829783',o:'#193137',p:'#193137',b:'#829783',h:'#193137'
+  })
+  paper.imageSmoothingEnabled=false
+  paper.drawImage(image,0,6,200,108)
+  if(event?.number){
+    paper.font='bold 14px monospace'
+    paper.fillText('#'+event.number,6,110)
+  }
+}
+for(const [i,h] of [20,47,70,35,87,53,100,60,37,62,25].entries()){
+  const bar=document.createElement('i')
+  bar.style.setProperty('--level',h+'%')
+  bar.style.setProperty('--lag',i*.018+'s')
+  $('meter').append(bar)
+}
+function chime(event){
+  if(audio?.state!=='running')return false
+  const notes=event.roll ? Array(event.roll).fill(740) : event.mood==='sleep' ? [523,392,262] : [659,988]
+  for(const [i,f] of notes.entries()){
+    const osc=audio.createOscillator(), volume=audio.createGain(), t=audio.currentTime+i*.11
+    osc.frequency.value=f
+    volume.gain.setValueAtTime(0,t)
+    volume.gain.linearRampToValueAtTime(.055,t+.012)
+    volume.gain.exponentialRampToValueAtTime(.0001,t+.16)
+    osc.connect(volume).connect(audio.destination)
+    osc.start(t)
+    osc.stop(t+.17)
+  }
+  return true
+}
+async function fire(){
+  if(running || !outputs.size)return
+  running=true
+  interrupted=false
+  const event={}
+  if(source==='camera'){
+    event.number=++turn
+    event.mood=turn%2?'love':'happy'
+  }else if(source==='tilt') event.roll=1+Math.floor(Math.random()*6)
+  else event.mood='sleep'
+  if(outputs.has('tone')){
+    try{
+      audio ||= new AudioContext()
+      audio.resume().catch(()=>{})
+    }catch{ /* The visible meter also works on silent browsers. */ }
+  }
+  updateScene()
+  try{
+    await transmit([source])
+    if(interrupted)return
+    await transmit([...outputs])
+    if(interrupted)return
+    for(const id of outputs){
+      $(id).classList.add('received')
+      if(id==='ink')postcard(event)
+      else {
+        try{event.sound=chime(event)}catch{event.sound=false}
+      }
+    }
+    await transmit([...outputs],true)
+    await transmit([source],true)
+    last=event
+  }finally{
+    running=false
+    for(const id of outputs)$(id).classList.remove('received')
+    renderText()
+  }
+}
+function rewire(){
+  last=null
+  updateScene()
+  wireLab()
+}
+$('fire').onclick=fire
+for(const button of sockets)button.onclick=()=>{
+  if(button.dataset.input)source=button.id
+  else if(outputs.has(button.id))outputs.delete(button.id)
+  else outputs.add(button.id)
+  rewire()
+}
+$('route').onclick=()=>{wireless=!wireless;rewire()}
+for(const button of scenes)button.onclick=()=>{
+  if((button.dataset.scene==='complex')===complex)return
+  if(running)interrupted=true
+  complex=!complex
+  rememberScene()
+  renderText()
+  layout()
+  wireLab()
+}
+postcard()
+new ResizeObserver(wireLab).observe($('network'))
+$('lang').onclick=()=>{en=!en;rememberScene();renderText();wireLab()}
+$('copy').onclick=async()=>{
+  const source=document.querySelector('meta[name="source"]')?.content
+  const prompt=tr('请从'+(source?'「'+source+'」':'我提供的 Spinal 源码文件夹')+'读取 AGENTS.md，帮我安装并连接脊髓 MCP。先调用 first_signal 在虚拟屏上比心，给我看结果，再带我接设备。','Read AGENTS.md in '+(source||'the Spinal folder I provide')+', install and connect Spinal MCP, call first_signal with mood love, show me the result, then help me connect a device.')
+  $('prompt').textContent=prompt
+  try{
+    await navigator.clipboard.writeText(prompt)
+    $('copy').textContent=tr('已复制 ✓','Copied ✓')
+  }catch{
+    $('prompt').hidden=false
+    getSelection().selectAllChildren($('prompt'))
+    $('copy').textContent=tr('请手动复制下方文字','Copy the text below')
+  }
+}
+for(const b of options)b.onclick=()=>send(b.dataset.mood)
+for(let n=1;n<=55;n++){
+  const point=document.createElementNS('http://www.w3.org/2000/svg','circle')
+  for(const [key,value] of Object.entries({cx:(n**3*41)%345,cy:(n**2*31+n*17)%275,r:n%8===0?1.25:.7,fill:'#b0f2db',opacity:.12+(n%5)*.07}))point.setAttribute(key,value)
+  $('stars').append(point)
+}
+$('trail').setAttribute('opacity','0')
+renderText()
+new ResizeObserver(layout).observe($('scene'))
+layout()
+if(live && !complex)send(active)
+else context.drawImage(paint(active),0,0)
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="lcd_touch_service">Body LCD147 触摸回控</string>
+    <string name="lcd_touch_description">在 USB 整屏投影期间，将 LCD147 上的点击和滑动传给手机。</string>
+</resources>

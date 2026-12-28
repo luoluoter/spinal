@@ -1,0 +1,6 @@
+PRODUCT_NAME = Spinal
+PRODUCT_BUNDLE_IDENTIFIER = org.body.spinal
+PRODUCT_COPYRIGHT = Copyright © 2026 Spinal contributors
+
+// The desktop client reads the user's existing Spinal profile outside its bundle.
+ENABLE_APP_SANDBOX = NO

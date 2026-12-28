@@ -1,0 +1,15 @@
+menu "Body camera preview"
+    config BODY_CAM_PREVIEW_SSID
+        string "Preview Wi-Fi SSID"
+        default ""
+    config BODY_CAM_PREVIEW_PASSWORD
+        string "Preview Wi-Fi password"
+        default ""
+    config BODY_PREVIEW_TOKEN
+        string "32-character preview pairing token"
+        default ""
+    config BODY_CAM_CLOUD_OTA
+        bool "Pull signed cloud OTA on infrastructure Wi-Fi"
+        depends on BODY_CAM_PREVIEW_SSID != ""
+        default n
+endmenu

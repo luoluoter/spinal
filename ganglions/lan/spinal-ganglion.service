@@ -1,0 +1,10 @@
+[Unit]
+Description=Spinal ganglion probe and optional reflex bridge
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/share/spinal-ganglion/ganglion_agent.py %h/.local/share/spinal-ganglion/config.json
+UMask=0077
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

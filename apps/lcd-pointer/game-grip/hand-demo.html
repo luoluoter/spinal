@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCD147 握持与转腕动画</title>
+<style>
+:root{font:16px/1.55 system-ui,-apple-system,"PingFang SC",sans-serif;color:#172f2d;background:#f8f7f3}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1120px;margin:auto;padding:34px 24px}
+header{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:20px}
+h1{margin:0;font-size:clamp(30px,5vw,55px);letter-spacing:-.05em}
+p{color:#4b6462;margin:2px 0 12px}
+canvas{display:block;width:100%;height:auto;border-radius:14px;background:#e8efeb}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px}
+input{accent-color:#08796d;flex:1;min-width:130px}
+button,select{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #afc6bf;background:#fff;color:#163d38}
+button{cursor:pointer}
+button.primary{background:#08796d;color:white;border-color:#08796d}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #08796d;outline-offset:3px}
+output{display:block;margin-top:10px;font-weight:650;color:#08665d}
+a{color:#08665d}
+@media(max-width:740px){main{padding:15px}header{display:block}.row{gap:6px}body{font-size:14px}}
+</style>
+<main>
+<header><div><p>LCD147 游戏握把</p><h1>手怎么握，准星就怎么动</h1></div></header>
+<canvas width="1040" height="470" id="scene" role="img" aria-label="左侧是握持、转腕和扣拨片的手部动画，右侧同步显示电脑准星"></canvas>
+<div class="row">
+<button class="primary" id="play">播放动画</button>
+<input type="range" min="0" max="8000" value="0" step="10" id="timeline" aria-label="动画进度">
+<select id="shape" aria-label="控制器外形"><option value="concept">按手绘布置 · 屏幕朝人</option><option value="current">上一版侧视示意</option></select>
+</div>
+<div class="row" aria-label="跳到动作">
+<button data-time="1450">握持</button><button data-time="2800">向右转腕</button><button data-time="4550">向上抬腕</button><button data-time="6200">食指扣动</button><button data-time="7550">松开拨片</button>
+</div>
+<output id="caption">三指环住手柄，拇指从另一侧夹稳，食指留在拨片旁。</output>
+<p>按手绘把 LCD147 横向立装，屏幕朝玩家。拨片行程为示意。<a href="rear-screen/README.md">下载这版 STL</a>。<a href="demo.html">查看 CAD 装配演示</a></p>
+</main>
+<script>
+const c = document.querySelector('#scene');
+const g = c.getContext('2d');
+const timeInput = document.querySelector('#timeline');
+const play = document.querySelector('#play');
+const shape = document.querySelector('#shape');
+const caption = document.querySelector('#caption');
+const length = 8000;
+
+const stages = [
+  [0, '开始握持', '三指环住手柄，拇指从另一侧夹稳，食指留在拨片旁。'],
+  [1600, '向右转腕', '保持握把在手里，手腕向右转，电脑准星同步向右。'],
+  [3350, '向上抬腕', '手腕向上抬，电脑准星同步向上。'],
+  [5080, '食指扣拨片', '中指、无名指和小指保持握持，食指单独弯曲压动拨片。'],
+  [6820, '松开拨片', '食指伸回，拨片回弹，电脑上的左键释放。'],
+];
+
+function shapePath(path, color, outline = null, width = 2) {
+  const p = new Path2D(path);
+  g.fillStyle = color;
+  g.fill(p);
+  if (outline) {
+    g.lineWidth = width;
+    g.strokeStyle = outline;
+    g.stroke(p);
+  }
+}
+function line(path, color, width = 2) {
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = color; g.lineWidth = width; g.stroke(new Path2D(path));
+}
+function box(x, y, w, h, r, color) {
+  g.beginPath(); g.roundRect(x, y, w, h, r);
+  g.fillStyle = color; g.fill();
+}
+function text(s, x, y, color = '#21423e', size = 19, weight = 550) {
+  g.fillStyle = color; g.font = weight + ' ' + size + 'px system-ui'; g.fillText(s, x, y);
+}
+function smooth(t, start, end) {
+  const v = Math.max(0, Math.min(1, (t - start) / (end - start)));
+  return v * v * (3 - 2 * v);
+}
+
+function drawHand(t, yaw, pitch, pull, concept) {
+  const close = smooth(t, 100, 1400);
+  g.save();
+  g.translate(259, 312);
+  g.transform(1 - .16 * yaw, 0, -.20 * yaw, 1, 0, 0);
+  g.rotate(-.20 * pitch + .045 * yaw);
+  g.translate(-259, -312);
+
+  // Forearm, wrist, and the palm behind the grip.
+  shapePath('M22 426 C75 409 122 391 162 367 L222 330 C232 322 231 307 238 289 C253 255 280 242 311 246 C347 251 351 295 341 325 C332 351 309 372 281 381 C199 403 152 434 116 462 L22 462 Z', '#c88761', '#704936');
+  shapePath('M20 435 C101 413 135 402 186 370 C210 354 231 344 250 344 C277 371 285 386 285 394 C216 409 160 435 128 462 H20 Z', '#356c69', '#254e4c');
+  line('M174 386 C195 373 215 363 230 359', '#e6b08f');
+
+  // Palm-side thumb behind the frame.
+  const thumbY = (1 - close) * 29;
+  g.save(); g.translate(-9 * (1 - close), thumbY);
+  shapePath('M240 316 C229 301 231 279 243 261 L264 230 C272 218 284 218 290 228 C296 238 286 253 279 267 L270 297 C266 311 253 321 240 316 Z', '#e6a47c', '#704936');
+  line('M249 287 Q259 279 267 274', '#a46951');
+  g.restore();
+
+  // In the sketch layout, the module stands across the controller and faces rearward.
+  if (concept) {
+    shapePath('M237 186 Q242 172 261 171 L468 173 Q491 175 493 192 L493 209 Q491 230 470 232 L340 230 L313 354 Q307 372 288 371 L247 365 Q235 362 239 345 L259 231 L238 221 Z', '#138e80', '#14655f', 3);
+    box(454,179,35,46,11,'#f7a452');
+    // Side view. The highlighted display surface is the rear-facing edge.
+    shapePath('M323 98 L361 113 L361 174 L330 181 L323 167 Z', '#587c87', '#274e55', 2.5);
+    shapePath('M309 111 L323 98 L330 181 L314 172 Z', '#b8f2da', '#2b736a', 3);
+    line('M315 128 L319 160', '#fff', 3);
+    box(339,172,13,9,3,'#ffd38a');
+    line('M302 142 H236 M246 134 L235 142 L246 150', '#21655d', 2.5);
+    text('屏幕朝人', 138, 148, '#22544f', 19, 750);
+    line('M427 143 H495 M486 135 L496 143 L486 151', '#21655d', 2.5);
+    text('前端朝电脑', 391, 129, '#22544f', 18, 750);
+    line('M352 170 L381 154', '#5b7770', 1.5);
+    text('按钮', 371, 169, '#403f31', 16, 650);
+  } else {
+    shapePath('M240 167 Q248 145 271 146 L438 139 Q463 139 475 160 L484 207 Q484 228 461 235 L326 250 L301 358 Q295 372 280 369 L241 357 Q231 351 237 336 L258 247 Q239 241 235 222 Z', '#79a8b2', '#3c6974', 3);
+    shapePath('M263 273 L305 276 L289 327 L261 336 Z', '#366571', '#315560');
+  }
+  if (!concept) {
+    box(293,153,148,59,12,'#183b3c');
+    box(305,166,123,29,6,'#bee8d3');
+    text('LCD147', 324, 188, '#27594e', 18, 750);
+  } else {
+    text('LCD147', 315, 89, '#27594e', 16, 750);
+    g.setLineDash([4, 5]);
+    line('M346 181 V215 M346 215 H367', pull > .65 ? '#f3ae58' : '#90b0a6', 2.5);
+    g.setLineDash([]);
+  }
+
+  // Three lower fingers wrap across the near face. The thumb stabilizes from behind.
+  for (let i = 0; i < 3; i++) {
+    g.save();
+    g.translate(-24 * (1-close), (1-close) * (16 + i*5) + i*24);
+    shapePath('M254 270 C263 264 287 263 303 265 C318 267 323 277 316 283 C308 289 281 287 270 287 C256 287 248 280 254 270 Z', i === 0 ? '#f1bd94' : '#e9af88', '#80513c');
+    line('M273 272 Q282 275 291 273', '#bd805e');
+    g.restore();
+  }
+
+  // The pivot stays fixed. The plate and index tip move together.
+  g.save();
+  g.translate(344, 221);
+  g.rotate(.23 * pull);
+  box(-4, 0, 51, 11, 5, '#de6b54');
+  box(36, 7, 9, 14, 3, '#984231');
+  g.restore();
+  shapePath('M286 266 C291 245 310 228 333 222 C350 218 369 '+(208+13*pull)+' 379 '+(215+14*pull)+' C389 '+(222+15*pull)+' 377 '+(231+15*pull)+' 367 '+(233+15*pull)+' L330 '+(241+8*pull)+' C319 245 311 255 304 266 C298 275 289 274 286 266 Z', '#f5c49d', '#80513c', 2.4);
+  line('M321 238 Q327 241 331 245', '#bb7d5b');
+
+  // Finger and support labels stay attached when the wrist moves.
+  line('M387 '+(213+15*pull)+' L422 270 L474 270', '#5b7770');
+  text('食指', 479, 277, '#403f31', 19, 700);
+  line('M310 309 L389 342 L461 342', '#5b7770');
+  text('三指固定', 464, 349, '#314e49', 19, 650);
+  g.restore();
+}
+
+function draw(t, selection = shape.value) {
+  const yaw = smooth(t, 1600, 3020);
+  const pitch = smooth(t, 3370, 4850);
+  const pull = smooth(t, 5120, 5980) * (1 - smooth(t, 6800, 7400));
+  const down = pull >= .66;
+  const active = [...stages].reverse().find(stage => t >= stage[0]) ?? stages[0];
+
+  g.clearRect(0, 0, c.width, c.height);
+  box(0,0,1040,470,15,'#e9f0e9');
+  box(615,18,406,424,13,'#193130');
+  text('手部示意', 28, 47, '#355751', 19, 680);
+  text(active[1], 27, 84, '#133e39', 31, 800);
+  text('电脑准星', 643, 52, '#d4e8df', 21, 720);
+  text(selection === 'concept' ? '手绘布局 · 侧视' : '上一版 · 侧视', 423, 51, '#3b6660', 17, 620);
+  drawHand(t, yaw, pitch, pull, selection === 'concept');
+
+  for (let x = 643; x < 996; x += 27) line('M'+x+' 77 V357', '#32514e', 1);
+  for (let y = 77; y < 372; y += 27) line('M643 '+y+' H998', '#32514e', 1);
+  const cx = 791 + yaw * 85;
+  const cy = 236 - pitch * 80;
+  g.beginPath(); g.arc(876, 156, 27, 0, 2 * Math.PI);
+  g.strokeStyle = '#ffc57c'; g.lineWidth = 2; g.stroke();
+  g.beginPath(); g.arc(876, 156, 13, 0, 2 * Math.PI); g.stroke();
+  if (down) {
+    g.beginPath(); g.arc(cx, cy, 33, 0, 2 * Math.PI);
+    g.fillStyle = '#ffc57c38'; g.fill();
+  }
+  line('M'+(cx-17)+' '+cy+' H'+(cx+17)+' M'+cx+' '+(cy-17)+' V'+(cy+17), down ? '#ffca84' : '#91f0cd', 3);
+  text(down ? '鼠标左键 · 按下' : '鼠标左键 · 释放', 645, 406, down ? '#ffca84' : '#a6c6bd', 21, 680);
+  if (caption.textContent !== active[2]) caption.textContent = active[2];
+  c.dataset.leftButton = down ? 'down' : 'up';
+  c.dataset.crosshair = cx.toFixed(1) + ',' + cy.toFixed(1);
+}
+let elapsed = 0;
+let frame = 0;
+let startTime = 0;
+function seek(t) {
+  elapsed = Math.max(0, Math.min(length, Number(t)));
+  timeInput.value = elapsed;
+  draw(elapsed);
+}
+function pause() {
+  if (frame) cancelAnimationFrame(frame);
+  frame = 0;
+  play.textContent = '播放动画';
+}
+function tick(now) {
+  seek(now - startTime);
+  if (elapsed < length) frame = requestAnimationFrame(tick);
+  else pause();
+}
+play.addEventListener('click', () => {
+  if (frame) { pause(); return; }
+  if (elapsed >= length) seek(0);
+  startTime = performance.now() - elapsed;
+  play.textContent = '暂停';
+  frame = requestAnimationFrame(tick);
+});
+timeInput.addEventListener('input', () => { pause(); seek(timeInput.value); });
+shape.addEventListener('change', () => draw(elapsed));
+document.querySelectorAll('[data-time]').forEach(button => button.addEventListener('click', () => {
+  pause(); seek(button.dataset.time);
+}));
+window.renderGripFrame = (t, selection) => draw(t, selection);
+seek(0);
+</script>
+</html>
