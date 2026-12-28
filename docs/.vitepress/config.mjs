@@ -83,25 +83,34 @@ const enTheme = {
   sidebar: [
     { text: 'Using Spinal', items: [
       { text: 'Quick Start', link: '/en/guide/quickstart' },
+      { text: 'Mobile App', link: '/en/guide/mobile' },
+      { text: 'Hardware', link: '/en/guide/organs' },
       { text: 'App Examples', link: '/en/apps/' },
+      { text: 'Personal and Official Apps', link: '/en/apps/ownership' },
       { text: 'Sync a Price Tag', link: '/en/apps/price-tag-scene' }
     ] },
     { text: 'Developer Guide', items: [
       { text: 'Start Here', link: '/en/contribute/' },
+      { text: 'First Signal', link: '/en/contribute/first-signal' },
+      { text: 'Code Map', link: '/en/contribute/codebase' },
+      { text: 'Advanced Setup', link: '/en/contribute/advanced' },
       { text: 'Connect Hardware', link: '/en/contribute/hardware' },
       { text: 'Build a Host App', link: '/en/contribute/host-app' },
       { text: 'Build an On-device ELF', link: '/en/contribute/elf' }
     ] },
     { text: 'Reference', items: [
       { text: 'Architecture', link: '/en/reference/architecture' },
+      { text: 'Compatibility', link: '/en/reference/compatibility' },
       { text: 'Protocols', link: '/en/reference/protocol' },
-      { text: 'Roadmap', link: '/en/reference/roadmap' }
+      { text: 'EE05 Delta Updates', link: '/en/reference/ee05-delta-ota' },
+      { text: 'Roadmap', link: '/en/reference/roadmap' },
+      { text: 'Release Status', link: '/en/reference/delivery-plan' }
     ] }
   ]
 }
 
 export default defineConfig({
-  head: [['link', { rel: 'icon', href: '/spinal.svg', type: 'image/svg+xml' }]],
+  head: [['link', { rel: 'icon', href: base + 'spinal.svg', type: 'image/svg+xml' }]],
   base,
   buildEnd({ outDir }) {
     writeFileSync(resolve(outDir, 'START.html'), demoHTML())
@@ -133,11 +142,14 @@ export default defineConfig({
     }
   },
   locales: {
-    root: { label: '简体中文', lang: 'zh-CN', title: 'Spinal 脊髓', description: '让 AI 用上现实世界的设备', themeConfig: zhTheme },
-    en: { label: 'English', lang: 'en', title: 'Spinal', description: 'Connect AI to real-world devices', themeConfig: enTheme }
+    root: { label: '简体中文', lang: 'zh-CN', title: 'Spinal 脊髓', description: '给你的 AI 一副身体。', themeConfig: zhTheme },
+    en: { label: 'English', lang: 'en', title: 'Spinal', description: 'Give your AI a body.', themeConfig: enTheme }
   },
   themeConfig: {
     installSource,
+    socialLinks: installSource?.startsWith('https://github.com/')
+      ? [{ icon: 'github', link: installSource }]
+      : [],
     search: {
       provider: 'local',
       options: {

@@ -74,9 +74,9 @@ The current priority is to check real device receipts, offline recovery and idle
 
 ## Physical and production release acceptance {#release}
 
-Spinal 0.1.0-rc.1 is a source preview. The history-free ZIP passed the temporary MCP and virtual display check. The EE05 source baseline is `0.5.36-rc1`. The pixel cat rendered identically from an ELF and from linked code in the ESP32-S3 emulator. The physical screen and anonymous installation from a published URL still need verification.
+Spinal 0.1.0-rc.1 is a source preview. The public source was cloned and downloaded without signing in. The ZIP passed the temporary MCP and virtual display check. The EE05 source baseline is `0.5.36-rc1`. The pixel cat rendered identically from an ELF and from linked code in the ESP32-S3 emulator. A new assistant session and the physical screen still need verification.
 
-For a first [hardware trial](/reference/delivery-plan#rc1-hardware), deploy the cat from the Mac to an empty EE05 slot. Change the heart to a crescent, redeploy as the same owner and check the display after a restart. A pilot board running `0.5.36` does not need a downgrade. Record the RC build separately. Then test selective phone pairing, swapping EE05 and LCD147, Watcher voice recovery after three error barks, and a fresh camera capture.
+For a first [hardware trial](./delivery-plan#rc1-hardware), deploy the cat from the Mac to an empty EE05 slot. Change the heart to a crescent, redeploy as the same owner and check the display after a restart. A pilot board running `0.5.36` does not need a downgrade. Record the RC build separately. Then test selective phone pairing, swapping EE05 and LCD147, Watcher voice recovery after three error barks, and a fresh camera capture.
 
 | What to prepare | What to record |
 | --- | --- |
@@ -100,4 +100,4 @@ For a first [hardware trial](/reference/delivery-plan#rc1-hardware), deploy the 
 Test three restores first: reinstall on the original host, move to a new host with the same devices, and resolve conflicting names or identities. Use isolated settings and fixtures before touching live data. Run the same capability and app checks before and after.
 
 
-[Source compatibility](/reference/compatibility) · [Hardware acceptance](/reference/delivery-plan)
+[Source compatibility](./compatibility) · [Hardware acceptance](./delivery-plan)

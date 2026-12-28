@@ -1,14 +1,14 @@
-# Spinal · 脊髓
+# Spinal · 给你的 AI 一副身体。
 
 [English](README.md) · [代码索引](docs/contribute/codebase.md)
 
-**让 AI 用上你的摄像头、麦克风和屏幕，帮你拍照、播报和显示信息。**
+**「把桌上的便签念给我听。」** AI 用相机拍下便签，再用扬声器读给你听。Spinal（脊髓）通过 MCP 把相机、麦克风、扬声器和屏幕接到你的 AI 助手上。
 
 **Spinal 0.1.0-rc.1 · 源码预览** · [交付范围](docs/reference/delivery-plan.md) · [路线图与验收依据](docs/reference/roadmap-notes.md)
 
 ## 先给小屏发个表情
 
-解压源码包后双击 **START.html**。在 GitHub 可以通过 **Code → Download ZIP** 下载。简单场景里点「比心」，看到小猫亮起爱心和「模拟回执」就成功了。只需要浏览器，离线可用，无需账号或设备。
+打开 GitHub 仓库 **About** 里的文档站，点「试玩虚拟屏」。想离线玩，可以通过 **Code → Download ZIP** 下载，解压后双击 **START.html**。在简单场景里点「比心」，看到小猫亮起爱心和「模拟回执」就成功了。只需要浏览器，无需账号或设备。
 
 切到**复杂场景**，选 **LCD147**，点「摇一摇掷骰子」。EE05 显示点数，Sticky 响对应的次数。点 **Sticky** 断开连线，再掷一次，只有屏幕响应。点 ⇄ 可让 EE05 在 USB 直连和无线神经节之间切换。器官都由浏览器模拟，提示音也从浏览器播放。
 

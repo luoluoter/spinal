@@ -1,14 +1,14 @@
-# Spinal · Spinal Cord
+# Spinal · Give your AI a body.
 
 [简体中文](README.zh.md) · [Repository map (中文)](docs/contribute/codebase.md)
 
-**Spinal lets your AI use your camera, microphone, and screen to take photos, listen, speak, and display information.**
+**“Read me the note on my desk.”** Your AI can use a camera to see the note and a speaker to read it aloud. Spinal connects those devices, microphones and displays to your AI assistant through MCP.
 
 **Spinal 0.1.0-rc.1 · Source preview** · [What’s included](CHANGELOG.md) · [Roadmap and evidence](docs/en/reference/roadmap-notes.md)
 
 ## Try it without hardware
 
-Extract the source ZIP and double-click **START.html**. On GitHub, the ZIP is under **Code → Download ZIP**. Tap **Love** in the simple scene. Look for heart-shaped eyes and a simulated receipt below the cat. All you need is a browser. It works offline without an account.
+Open the website in **About** on GitHub and choose **Try the demo**. To play offline, use **Code → Download ZIP**, extract the files and double-click **START.html**. Tap **Love** in the simple scene. Look for heart-shaped eyes and a simulated receipt below the cat. All you need is a browser.
 
 Switch to **Complex**, select **LCD147** and tap **Shake to roll**. EE05 shows the number and Sticky chimes that many times. Tap **Sticky** to disconnect it, then roll again. Only the screen responds. Use ⇄ to switch EE05 between direct USB and a Wi-Fi relay. The browser simulates all devices and plays the chime.
 

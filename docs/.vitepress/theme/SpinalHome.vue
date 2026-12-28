@@ -21,9 +21,8 @@ const nodes = [
     205,
     112,
     'Pi 大脑',
-    'AI agent',
+    'Pi agent',
     '/guide/mobile#pi-brain',
-    '/guide/quickstart',
     'M12 5C7 0 3 6 5 9C0 10 2 18 6 17C6 22 12 22 12 18V5C17 0 21 6 19 9C24 10 22 18 18 17C18 22 12 22 12 18M5 9Q9 9 8 13M19 9Q15 9 16 13',
   ],
   [
@@ -32,7 +31,6 @@ const nodes = [
     '神经节',
     'Gateways',
     '/contribute/advanced',
-    '/contribute/hardware',
     'M9 3H15V9H9ZM3 16H9V22H3ZM15 16H21V22H15ZM12 9V12H6V16M12 12H18V16',
   ],
   [
@@ -41,7 +39,6 @@ const nodes = [
     '器官清单',
     'Hardware',
     '/guide/organs',
-    '/contribute/',
     'M5 5H19V19H5ZM9 9H15V15H9ZM9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22',
   ],
   [
@@ -49,7 +46,6 @@ const nodes = [
     533,
     '应用星系',
     'Apps',
-    '/apps/',
     '/apps/',
     'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',
   ],
@@ -59,23 +55,21 @@ const nodes = [
     '开发指南',
     'Build',
     '/contribute/',
-    '/contribute/elf',
     'M7 6L1 12L7 18M17 6L23 12L17 18M15 3L9 21',
   ],
   [
     91,
     318,
     '手机接入',
-    'Protocols',
+    'Mobile',
     '/guide/mobile',
-    '/reference/protocol',
     'M7 2H17Q19 2 19 4V20Q19 22 17 22H7Q5 22 5 20V4Q5 2 7 2ZM10 18H14',
   ],
-].map(([x, y, zh, en, path, alt, icon], i) => ({
+].map(([x, y, zh, en, path, icon], i) => ({
   x,
   y,
   label: tr(zh, en),
-  href: withBase(english ? '/en' + alt : path),
+  href: link(path),
   icon,
   d: `M380 336 Q${x * 0.45 + 209 + (i % 2 ? 40 : -40)} ${y * 0.55 + 120} ${x} ${y}`,
 }))
@@ -125,12 +119,13 @@ async function copyPrompt() {
       <section class="intro">
         <div class="index-label"><i /> {{ tr('脊髓文档', 'Documentation') }} <span>/</span> NEURAL ATLAS</div>
         <h1>Spinal<span>.</span></h1>
-        <h2>{{ tr('让 AI 用上真实设备', 'Connect AI to real devices') }}</h2>
+        <h2>{{ tr('给你的 AI 一副身体。', 'Give your AI a body.') }}</h2>
         <p>
+          <strong>{{ tr('「把桌上的便签念给我听。」', '“Read me the note on my desk.”') }}</strong>
           {{
             tr(
-              '用一句话，让 AI 调用相机、屏幕和扬声器。你也可以在手机上开发应用，直接装到设备里。',
-              'Ask AI to use a camera, screen or speaker. Build an app on your phone and install it directly on your device.',
+              'Spinal 让 AI 用相机拍下便签，再用扬声器读给你听。',
+              'With Spinal, your AI can use a camera to see the note and a speaker to read it aloud.',
             )
           }}
         </p>

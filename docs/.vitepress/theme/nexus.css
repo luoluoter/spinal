@@ -179,6 +179,12 @@ html:has(.nexus, .roadmap) .VPNavBar {
   line-height: 1.9;
   color: #b1c3d8;
   margin: 16px 0 34px;
+  text-wrap: pretty;
+}
+.intro p strong {
+  display: block;
+  color: #e2ecf8;
+  font-weight: 500;
 }
 .launch,
 .launch > *,
