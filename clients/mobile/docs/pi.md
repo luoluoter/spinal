@@ -28,7 +28,11 @@ graph LR
 
 神经地图 → Pi 大脑 → 模型与登录 → 智谱 Coding Plan（国内）或 Z.AI Coding Plan（国际）。填对应套餐 Key 并保存。旧 Termux 凭证不迁移，App 不请求外部命令权限。Android Keystore 分区加密保存，移除配置会删除本机密钥。保存时只检查内置 Pi 能否启动，首次生成才向所选服务发请求。失败不会转普通 API。
 
-Gradle 的 preparePi 使用 Python 3.9+（含 lzma）与 curl。Debian 包由 Python 读取，支持 macOS 和 Linux。脚本按 `tool/pi/android.lock.json` 校验软件包，首次构建需联网，缓存位于 `build/pi-cache`。使用 Termux 发布的 arm64 Node.js 24.24.0 及依赖，在 ELF 动态表中统一 Android 可安装的库名与相对查找路径。APK 还包含官方 Pi 1.10.0 CLI 的 npm bundle，首次使用解包到私有 noBackupFilesDir。升级包须同步调整 PiCli.kt 中的版本目录。当前支持 arm64-v8a 试点渠道。
+Gradle 的 preparePi 使用 Python 3.9+（含 lzma）与 curl，在 macOS 和 Linux 上都可运行。首次构建需联网。脚本按 `tool/pi/android.lock.json` 验证 `build/pi-cache` 内的每个包，只在下载成功且 SHA-256 匹配后替换旧缓存。
+
+当前使用 Termux 的 arm64 Node.js `24.24.0-1` 和 OpenSSL `4.1.1`。Termux 会移除旧包。更新时从 aarch64 软件包索引核对版本、URL 和摘要，检查 Node 依赖的动态库名称，同步修改 `tool/pi/android.py` 的映射。在全新源码副本里运行 `python3 tool/pi/android.py` 验证下载与打包。构建后执行 `python3 tool/pi/check_apk.py build/app/outputs/flutter-apk/app-debug.apk` 核对最终 APK。
+
+APK 还包含官方 Pi 1.10.0 CLI 的 npm bundle，首次使用解包到私有 noBackupFilesDir。升级 Pi CLI 时须同步调整 PiCli.kt 中的版本目录。当前支持 arm64-v8a 试点渠道。
 
 ```mermaid
 graph LR

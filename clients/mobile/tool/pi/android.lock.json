@@ -1,7 +1,7 @@
 {
   "nodejs-lts.deb": [
-    "https://packages.termux.dev/apt/termux-main/pool/main/n/nodejs-lts/nodejs-lts_24.24.0_aarch64.deb",
-    "19ad830dffe29e288f1f04410b821356341fa57c2d8e679cdbafa8f8278c1ecf"
+    "https://packages.termux.dev/apt/termux-main/pool/main/n/nodejs-lts/nodejs-lts_24.24.0-1_aarch64.deb",
+    "b7c171b8f490714933be33d522877fd933c49383e75646bb362019b2154a8678"
   ],
   "libc++.deb": [
     "https://packages.termux.dev/apt/termux-main/pool/main/libc/libc++/libc++_30_aarch64.deb",
@@ -19,9 +19,9 @@
     "https://packages.termux.dev/apt/termux-main/pool/main/c/c-ares/c-ares_1.34.9_aarch64.deb",
     "623d84855e176f3f2a415d24c0e1d2f529356f4b5439bb3313e6d7ff0da4585c"
   ],
-  "openssl3.deb": [
-    "https://packages.termux.dev/apt/termux-main/pool/main/o/openssl3/openssl3_3.6.5_aarch64.deb",
-    "8efc6eb4dc623d669ede8da9c05a52e263ea676d394cc6560cfade0d55ffdcf4"
+  "openssl.deb": [
+    "https://packages.termux.dev/apt/termux-main/pool/main/o/openssl/openssl_1:4.1.1_aarch64.deb",
+    "7fc9cc8ce4e8212cabb70d782dbfdebffab1a42a5f9aee15b706be19e51a5368"
   ],
   "zlib.deb": [
     "https://packages.termux.dev/apt/termux-main/pool/main/z/zlib/zlib_1.4_aarch64.deb",

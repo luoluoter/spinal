@@ -130,6 +130,8 @@ jobs:
           python3 -m unittest discover -s tests -p test_ee05_ink_demo.py
       - run: flutter test --no-pub
       - run: flutter build apk --debug --target-platform android-arm64 --no-pub
+      - name: Verify the bundled Pi runtime and notices
+        run: python3 tool/pi/check_apk.py build/app/outputs/flutter-apk/app-debug.apk
       - run: python3 tool/lcd147/check_share.py
       - name: Verify the EE05 USB version and owner checks
         working-directory: .

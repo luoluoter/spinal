@@ -6,6 +6,7 @@ from pathlib import Path
 import struct
 import subprocess
 import tarfile
+from tempfile import TemporaryDirectory
 import zipfile
 
 root = Path(__file__).resolve().parents[2]
@@ -13,17 +14,16 @@ cache = root / 'build/pi-cache'
 output = root / 'build/pi-runtime'
 libs = output / 'jniLibs/arm64-v8a'
 assets = output / 'assets'
-for folder in [cache, libs, assets / 'licenses']:
-    folder.mkdir(parents=True, exist_ok=True)
 
 # Android extracts only lib*.so files. Keep SONAME and DT_NEEDED consistent
 # without changing segment offsets, entry points, or any executable code.
-names = {'libz.so.1':'libpz.so', 'libcrypto.so.3':'libpcrypto.so',
-         'libssl.so.3':'libpssl.so','libicuuc.so.79':'libpicuuc.so',
+names = {'libz.so.1':'libpz.so', 'libcrypto.so.4':'libpcrypto.so',
+         'libssl.so.4':'libpssl.so','libicuuc.so.79':'libpicuuc.so',
          'libicui18n.so.79':'libpicui18n.so','libicudata.so.79':'libpicudata.so',
          'libc++_shared.so':'libpicxx.so','libsqlite3.so':'libpsql.so',
          'libcares.so':'libpcare.so'}
 system = {'libc.so','libm.so','libdl.so'}
+
 
 def deb_payload(data):
     """Read the pinned Debian packages without depending on a platform ar or tar."""
@@ -68,32 +68,59 @@ def package_elf(data, name):
         data[start:end]=new.encode().ljust(end-start,b'\0')
     (libs/name).write_bytes(data)
 
-for filename,(url,digest) in json.loads(Path(__file__).with_name('android.lock.json').read_text()).items():
-    path=cache/filename
-    if not path.exists():
-        subprocess.run(['curl','-fsSL','--retry','2','-o',str(path),url],check=True)
-    data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest()!=digest:
-        raise ValueError(f'Checksum failed: {filename}')
-    if filename=='pi.tgz':
-        with tarfile.open(path) as archive, zipfile.ZipFile(assets/'pi.zip','w',zipfile.ZIP_DEFLATED) as dest:
-            for member in archive:
-                relative=member.name.removeprefix('package/')
-                if member.isfile() and (relative=='package.json' or relative.startswith('dist/bundle/')):
-                    dest.writestr(zipfile.ZipInfo(relative),archive.extractfile(member).read(),zipfile.ZIP_DEFLATED)
-        continue
-    with tarfile.open(fileobj=io.BytesIO(deb_payload(data)), mode='r:xz') as archive:
-        for item in archive:
-            if not item.isfile():
-                continue
-            short=Path(item.name).name
-            if '/share/doc/' in item.name and short in ('LICENSE','copyright'):
-                (assets/'licenses'/(filename+'.txt')).write_bytes(archive.extractfile(item).read())
-            elif item.name.endswith('/bin/node'):
-                package_elf(archive.extractfile(item).read(),'libpi_node.so')
-            elif '/usr/lib/' in item.name:
-                for soname,packed in names.items():
-                    if short==soname or short.startswith(soname+'.'):
-                        package_elf(archive.extractfile(item).read(),packed)
-for file in [*names.values(),'libpi_node.so']:
-    assert (libs/file).is_file(),file
+
+def verified_package(path, url, digest):
+    """Reuse only bytes matching the lock, and keep interrupted downloads out of the cache."""
+    if path.is_file():
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() == digest:
+            return data
+    with TemporaryDirectory(dir=path.parent) as staging:
+        candidate = Path(staging) / path.name
+        subprocess.run(['curl', '-fsSL', '--retry', '2', '-o', str(candidate), url], check=True)
+        data = candidate.read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f'Checksum failed: {path.name}')
+        candidate.replace(path)
+        return data
+
+
+def assemble():
+    for folder in [cache, libs, assets / 'licenses']:
+        folder.mkdir(parents=True, exist_ok=True)
+    # Older builds extracted a literal HTTP error from the ICU package as a notice.
+    # The original ICU license ships in Android's source assets instead.
+    (assets / 'licenses/libicu.deb.txt').unlink(missing_ok=True)
+    lock = json.loads(Path(__file__).with_name('android.lock.json').read_text())
+    missing = {*names.values(), 'libpi_node.so'}
+    for filename, (url, digest) in lock.items():
+        data = verified_package(cache / filename, url, digest)
+        if filename == 'pi.tgz':
+            with tarfile.open(fileobj=io.BytesIO(data)) as archive, zipfile.ZipFile(assets / 'pi.zip', 'w') as dest:
+                for member in archive:
+                    relative = member.name.removeprefix('package/')
+                    if member.isfile() and (relative == 'package.json' or relative.startswith('dist/bundle/')):
+                        dest.writestr(zipfile.ZipInfo(relative), archive.extractfile(member).read(), zipfile.ZIP_DEFLATED)
+            continue
+        with tarfile.open(fileobj=io.BytesIO(deb_payload(data)), mode='r:xz') as archive:
+            for item in archive:
+                if not item.isfile():
+                    continue
+                short = Path(item.name).name
+                if '/share/doc/' in item.name and short in ('LICENSE', 'copyright'):
+                    if filename != 'libicu.deb':
+                        (assets / 'licenses' / (filename + '.txt')).write_bytes(archive.extractfile(item).read())
+                elif item.name.endswith('/bin/node'):
+                    package_elf(archive.extractfile(item).read(), 'libpi_node.so')
+                    missing.discard('libpi_node.so')
+                elif '/usr/lib/' in item.name:
+                    for soname, packed in names.items():
+                        if short == soname or short.startswith(soname + '.'):
+                            package_elf(archive.extractfile(item).read(), packed)
+                            missing.discard(packed)
+    if missing:
+        raise ValueError(f'Missing arm64 libraries in locked packages: {sorted(missing)}')
+
+
+if __name__ == '__main__':
+    assemble()
