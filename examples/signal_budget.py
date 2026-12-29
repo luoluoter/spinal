@@ -85,10 +85,12 @@ def main():
             if (len(requests) != 1 or any(row["freshness"] != "fresh" for row in results)
                     or len({row["latest"]["sample_id"] for row in results}) != 1):
                 raise RuntimeError("Concurrent demand did not share a single fresh sample")
+            initial_misses = {row["subscription_id"]: row["deadline_misses"] for row in results}
             sleep(2.1)
             idle = call("signal_subscription_status")
             if (len(requests) != 1 or idle["reader_count"] or len(idle["subscriptions"]) != readers
-                    or any(row["latest"] or row["freshness"] != "stale" or row["deadline_misses"]
+                    or any(row["latest"] or row["freshness"] != "stale"
+                           or row["deadline_misses"] != initial_misses.get(row["subscription_id"])
                            for row in idle["subscriptions"])):
                 raise RuntimeError("Idle demand acquired data, lost a deadline, or served stale content")
             print(f"On demand: {readers} consumers shared 1 request. Still subscribed after 2.1 s:")

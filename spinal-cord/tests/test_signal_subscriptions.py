@@ -191,7 +191,11 @@ class SignalSubscriptionTests(TestCase):
         self.wait_idle()
         time.sleep(.22)
         late = self.call("signal_request_next", subscription_id=sid, after_sequence=0)
-        self.assertEqual((late["latest"], late["freshness"], late["deadline_misses"]), (None, "stale", 0))
+        # A real scheduler can take over 100 ms on the initial pull. The idle
+        # period must add no misses, even if that first delivery was late.
+        self.assertEqual((late["latest"], late["freshness"]), (None, "stale"))
+        self.assertFalse(late["request_pending"])
+        self.assertEqual(late["deadline_misses"], first["deadline_misses"])
         old, _ = self.rpc("tools/call", {"name": "history_get",
                                         "arguments": {"sample_id": sample_id, "max_age_ms": 200}})
         self.assertTrue(old["isError"])

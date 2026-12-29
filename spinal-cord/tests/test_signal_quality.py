@@ -104,6 +104,25 @@ class SignalQualityTests(TestCase):
             thread.assert_not_called()
             self.read.assert_not_called()
 
+    def test_idle_cursor_preserves_both_on_time_and_late_delivery_counts(self):
+        # Drive the same request and receipt code without depending on CPU load.
+        for delay, expected in ((0.050, 0), (0.150, 1)):
+            with self.subTest(delay=delay), patch("signal_subscriptions.monotonic", return_value=10) as mono, \
+                    patch("signal_subscriptions.time", return_value=100) as utc:
+                sid = self.pull(deadline_ms=100, max_age_ms=200)
+                with patch.object(self.bus, "_start"), patch.object(self.bus, "_wait"):
+                    self.bus.request_next(sid, 0, 2000)
+                mono.return_value, utc.return_value = 10 + delay, 100 + delay
+                self.bus.publish(Sample("ok", *KEY, 100 + delay, 10 + delay, b""), 10.01, 100.01)
+                first = self.bus.status(sid)
+                self.assertEqual((first["freshness"], first["deadline_misses"]), ("fresh", expected))
+                mono.return_value, utc.return_value = 11, 101
+                idle = self.bus.request_next(sid, 0)
+                self.assertEqual((idle["freshness"], idle["deadline_misses"]), ("stale", expected))
+                self.assertFalse(idle["request_pending"])
+                self.bus.unsubscribe(sid)
+        self.read.assert_not_called()
+
     def test_concurrent_demand_coalesces_and_lost_reply_does_not_replay(self):
         sids = [self.pull() for _ in range(3)]
         ready = Barrier(4)

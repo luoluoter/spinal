@@ -1,3 +1,4 @@
+import java.net.URI
 import java.util.Properties
 plugins {
     id("com.android.application")
@@ -13,6 +14,16 @@ val bodyPreview = providers.gradleProperty("bodyPreview")
 val unsignedPreview = providers.gradleProperty("spinalUnsignedPreview")
     .map { it.toBooleanStrict() }.orElse(false).get()
 require(!unsignedPreview || bodyPreview) { "Only the standalone preview may be exported unsigned." }
+// A local trial stays offline. Only the public preview build can opt in to
+// its own HTTPS channel, independent of the operator's relay and pilot app.
+val previewManifest = if (unsignedPreview) {
+    providers.gradleProperty("spinalPreviewManifest").orElse("").get()
+} else ""
+if (previewManifest.isNotEmpty()) {
+    val uri = URI(previewManifest)
+    require(uri.scheme == "https" && !uri.host.isNullOrBlank() && uri.userInfo == null &&
+            uri.query == null && uri.fragment == null && uri.path.endsWith("/android.json"))
+}
 val releaseSigningVariables = listOf(
     "BODY_ANDROID_KEYSTORE",
     "BODY_ANDROID_STORE_PASSWORD",
@@ -83,7 +94,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["bodyAppUpdateManifest"] =
-            if (bodyPreview) "" else providers.gradleProperty("bodyAppUpdateManifest").orElse("").get()
+            if (bodyPreview) previewManifest else providers.gradleProperty("bodyAppUpdateManifest").orElse("").get()
     }
 
     externalNativeBuild {

@@ -1,7 +1,16 @@
 name: Build Spinal clients
 on:
   workflow_dispatch:
+    inputs:
+      updates:
+        description: Point manual preview updates at this repository's HTTPS Pages site
+        type: boolean
+        default: false
   workflow_call:
+    inputs:
+      updates:
+        type: boolean
+        default: false
 
 # No signing material, deployment settings or repository writes on the builders.
 permissions:
@@ -13,6 +22,9 @@ env:
 jobs:
   android:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,8 +39,13 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-      - name: Build a separate arm64 preview without a relay or an update feed
+      - uses: actions/configure-pages@v5
+        id: pages
+        if: inputs.updates
+      - name: Build the standalone arm64 preview without a deployment relay
         env:
+          SITE: ${{ steps.pages.outputs.base_url }}
+          UPDATES: ${{ inputs.updates }}
           ORG_GRADLE_PROJECT_bodyPreview: 'true'
           ORG_GRADLE_PROJECT_spinalUnsignedPreview: 'true'
         run: |
@@ -36,6 +53,10 @@ jobs:
           git archive HEAD | tar -x -C "$work"
           cd "$work/clients/mobile"
           export PUB_CACHE="$work/pub-cache"
+          if [[ "$UPDATES" == true ]]; then
+            [[ "$SITE" == https://* ]]
+            export ORG_GRADLE_PROJECT_spinalPreviewManifest="${SITE%/}/downloads/android.json"
+          fi
           python3 tool/bundle_canvas.py
           flutter pub get --enforce-lockfile
           flutter build apk --release --target-platform android-arm64 --no-pub
@@ -46,6 +67,10 @@ jobs:
           "$tools/aapt" dump badging "$apk" > "$work/package.txt"
           grep -F "package: name='org.body.body_mobile.preview'" "$work/package.txt"
           grep -E "^native-code: 'arm64-v8a'[[:space:]]*$" "$work/package.txt"
+          if [[ "$UPDATES" == true ]]; then
+            "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$work/manifest.txt"
+            grep -F "$ORG_GRADLE_PROJECT_spinalPreviewManifest" "$work/manifest.txt"
+          fi
           if "$tools/apksigner" verify "$apk"; then
             echo 'An unsigned preview was expected' >&2
             exit 1
