@@ -10,6 +10,8 @@ const { english } = defineProps({ english: Boolean })
 const copy = homeCopy[english ? 'en' : 'zh']
 const { theme } = useData()
 const prompt = installPrompt(theme.value.installSource, english)
+const reel = ref(null)
+const video = ref(null)
 const abyss = ref(false)
 const status = ref('')
 const manual = ref(false)
@@ -140,6 +142,20 @@ async function copyPrompt() {
               <path d="M5 16H3V3H16V5" /></svg
             >{{ copy.copyButton }}
           </button>
+        </div>
+        <div class="release-links" v-if="theme.release">
+          <a :href="link('/guide/download')">
+            <b>{{ theme.release.tag }}</b> {{ tr('下载', 'Download') }} · Android / macOS
+          </a>
+          <button @click="reel.showModal(); video.play().catch(() => {})">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 17 10 5 17Z" fill="currentColor"/></svg>
+            {{ tr('60 秒看懂', '60s tour') }}
+          </button>
+          <dialog ref="reel" :aria-label="tr('一分钟了解脊髓', 'One minute with Spinal')"
+            @click.self="reel.close()" @close="video.pause()">
+            <button class="close-reel" :aria-label="tr('关闭', 'Close')" @click="reel.close()">×</button>
+            <video ref="video" muted playsinline controls preload="none" :src="withBase('/downloads/Spinal-60s.mp4')" />
+          </dialog>
         </div>
         <div class="notice" role="status">{{ status }}</div>
         <textarea

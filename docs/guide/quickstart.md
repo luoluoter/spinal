@@ -5,7 +5,7 @@ import { withBase } from 'vitepress'
 import Routes from '../.vitepress/theme/Routes.vue'
 </script>
 
-**Spinal 0.1.0-rc.1 · 源码预览**　[本版能试什么](../reference/delivery-plan#first-run) · [路线图](../reference/roadmap)
+**Spinal 0.1.0** · [下载和更新](./download) · [本版能试什么](../reference/delivery-plan#first-run) · [路线图](../reference/roadmap)
 
 <a :href="withBase('/START.html')+'?lang=zh'" target="_blank" rel="noopener">简单场景 ↗</a>　点「比心」，看小猫和模拟回执。无需安装、登录或连接硬件。下载源码后双击根目录的 `START.html` 也能离线玩。
 
@@ -26,6 +26,8 @@ import Routes from '../.vitepress/theme/Routes.vue'
 ```
 
 **确认接通**　如果助手需要重开会话，新开一个对话说「让虚拟屏比心」。点开助手返回的链接，看到「已核对本机 MCP 回传画面」就成功了。回执来自电脑上的服务，屏幕仍是虚拟的，设备清单可以为空。
+
+如果安装器提示旧服务缺少场景工具，已有的比心功能仍可用。先[核对机体并备份再升级](./download)，安装器会保留原服务。
 
 ::: details 只想验证本机环境
 

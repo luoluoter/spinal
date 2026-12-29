@@ -4,7 +4,7 @@
 
 **「把桌上的便签念给我听。」** AI 用相机拍下便签，再用扬声器读给你听。Spinal（脊髓）通过 MCP 把相机、麦克风、扬声器和屏幕接到你的 AI 助手上。
 
-**Spinal 0.1.0-rc.1 · 源码预览** · [交付范围](docs/reference/delivery-plan.md) · [路线图与验收依据](docs/reference/roadmap-notes.md)
+**Spinal 0.1.0** · [下载和更新](docs/guide/download.md) · [交付范围](docs/reference/delivery-plan.md) · [路线图与验收依据](docs/reference/roadmap-notes.md)
 
 ## 先给小屏发个表情
 
@@ -72,7 +72,7 @@ flowchart TD
 
 [给 EE05 画一只像素猫](examples/ee05_ink.md)。试着把爱心改成月牙，核对 800 × 480 预览。这个例子会编译板载应用、用临时身份签名并验签，全程不写设备。安装后的首屏效果还要在实物上核对。
 
-RC1 包含 [Android 和 macOS 客户端源码](clients/mobile/README.md)与[固件工程](port/)。公开安装包、签名固件和应用目录分别发布。接板前先看[兼容性表](docs/reference/compatibility.md)。
+在 **Releases → v0.1.0** 下载安卓 ARM64 APK、macOS 通用 DMG、源码 ZIP 和校验清单。[客户端预览](clients/mobile/README.md)与[板载固件](port/)、应用目录分别发布。接板前先看[兼容性表](docs/reference/compatibility.md)。
 
 ## 开发与维护
 

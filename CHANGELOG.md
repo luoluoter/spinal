@@ -1,5 +1,15 @@
 # Changelog
 
+## Spinal 0.1.0 · Give your AI a body.
+
+[Download and update](docs/en/guide/download.md) · [下载和更新](docs/guide/download.md)
+
+- Open `START.html` offline to read a sample note, show a schedule, tilt a pixel pet or change a price tag. Run the same examples through MCP with a verified image and simulated inputs.
+- Install the independent Android preview or open the macOS preview with its own offline MCP runtime. Both use client version `0.3.14+64`. Firmware, pilot services and board apps ship separately.
+- The release includes a clean source ZIP, both preview clients, a one-minute demo, checksums and the build references. Check [tested combinations and limits](docs/en/reference/delivery-plan.md) before connecting hardware.
+
+无需硬件，双击 `START.html` 试玩四个场景。把源码交给助手，核对本机 MCP 返回的画面。安卓和 Mac 客户端为独立预览，硬件试点与固件版本单列。详见[验收记录](docs/reference/delivery-plan.md)。
+
 ## Spinal 0.1.0-rc.1 · Source preview
 
 RC1 is a framework source candidate. Firmware, device apps and client installers have independent versions. The [roadmap](docs/en/reference/roadmap-notes.md) separates public downloads, physical acceptance and proposals such as ROS 2 integration.

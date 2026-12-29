@@ -74,7 +74,19 @@ class InstallTest(TestCase):
                     port = installer.saved_port(profile / "roles.json")
                     self.assertNotEqual(port, original)
                     args.port = None
-                    installer.run(args)
+                    with redirect_stdout(io.StringIO()) as current:
+                        installer.run(args)
+                    self.assertNotIn("缺少", current.getvalue())
+                    with (patch("check_upgrade.list_mcp_tools", return_value={"first_signal": {}}),
+                          redirect_stdout(io.StringIO()) as legacy):
+                        installer.run(args)
+                    self.assertIn("virtual_scene", legacy.getvalue())
+                    self.assertIn("已连接脊髓", legacy.getvalue())
+                    with (patch("check_upgrade.list_mcp_tools", side_effect=ValueError("unavailable")),
+                          redirect_stdout(io.StringIO()) as unavailable):
+                        installer.run(args)
+                    self.assertIn("暂时无法读取", unavailable.getvalue())
+                    self.assertIn("已连接脊髓", unavailable.getvalue())
                     self.assertEqual(len(started), 1)
                     self.assertEqual(installer.saved_port(profile / "roles.json"), port)
                     self.assertIsNone(installer.verify(port, "different-profile"))

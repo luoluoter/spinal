@@ -101,6 +101,7 @@ jobs:
         env:
           DOCS_BASE: /demo/
           SPINAL_INSTALL_SOURCE: https://github.com/${{ github.repository }}
+          SPINAL_RELEASE_TAG: v0.1.0
 
   mobile:
     runs-on: ubuntu-latest

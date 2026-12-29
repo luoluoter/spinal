@@ -1,6 +1,6 @@
 # Connect a device from Android
 
-RC1 includes the Android client source. The separate LCD147 practice APK is still in preview. If you have no hardware, start with the [browser demo](./quickstart).
+[Install the arm64 preview](./download), then open **这台手机 → LCD147 试玩** to change the simulated display offline. Check for preview updates in **这台手机 → 应用更新**. Cloud apps and firmware downloads below need a configured release source. The public preview has no pilot service credentials.
 
 ## Pick an app and connect a board
 

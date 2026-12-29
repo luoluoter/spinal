@@ -59,9 +59,9 @@ def prepare(cache):
     return python
 
 
-def verify(port, expected, *, check_scenes=False):
+def verify(port, expected, *, check_scenes=False, reused=False):
     import httpx
-    from check_upgrade import open_mcp
+    from check_upgrade import list_mcp_tools, open_mcp
 
     with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=5, trust_env=False) as client:
         _, rpc = open_mcp(client)
@@ -87,6 +87,16 @@ def verify(port, expected, *, check_scenes=False):
         image.raise_for_status()
         if result.get("sha256") != sha256(image.content).hexdigest():
             raise ValueError("虚拟屏与 MCP 回执不一致")
+        if reused:
+            # A previous runtime can still serve the first signal. Report missing examples
+            # without stopping the user's working service or starting a second one.
+            try:
+                missing = {"virtual_camera", "virtual_display", "virtual_sensor", "virtual_scene"} - list_mcp_tools(rpc).keys()
+            except (httpx.HTTPError, ValueError, KeyError, TypeError):
+                print("已核对虚拟屏，暂时无法读取当前服务的工具清单。")
+            else:
+                if missing:
+                    print("沿用已登记的脊髓，未替换服务。体验全部场景前请先升级，当前缺少", ", ".join(sorted(missing)))
         if check_scenes:
             for scene in ("note", "agenda", "pet", "price"):
                 preview = call("virtual_scene", scene=scene, step=1)
@@ -148,7 +158,7 @@ def run(args):
                 raise
             if registered:
                 try:
-                    url = verify(port, expected)
+                    url = verify(port, expected, reused=True)
                 except (httpx.HTTPError, ValueError, KeyError):
                     raise ValueError("已登记的服务未通过验证，请先检查其状态或版本。")
             if not url:

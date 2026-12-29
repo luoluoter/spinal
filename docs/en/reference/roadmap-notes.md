@@ -74,7 +74,7 @@ The current priority is to check real device receipts, offline recovery and idle
 
 ## Physical and production release acceptance {#release}
 
-Spinal 0.1.0-rc.1 is a source preview. The public source was cloned and downloaded without signing in. The ZIP passed the temporary MCP and virtual display check. The EE05 source baseline is `0.5.36-rc1`. The pixel cat rendered identically from an ELF and from linked code in the ESP32-S3 emulator. A new assistant session and the physical screen still need verification.
+[Spinal 0.1.0](../guide/download) includes the framework and two client previews. An isolated Codex session called MCP tools directly to verify the display and four examples. A separate test upgraded the runtime and rolled back to the same port and profile. The EE05 source baseline is `0.5.36-rc1`. The pixel cat rendered identically from an ELF and from linked code in the ESP32-S3 emulator. The physical screen still needs verification.
 
 For a first [hardware trial](./delivery-plan#rc1-hardware), deploy the cat from the Mac to an empty EE05 slot. Change the heart to a crescent, redeploy as the same owner and check the display after a restart. A pilot board running `0.5.36` does not need a downgrade. Record the RC build separately. Then test selective phone pairing, swapping EE05 and LCD147, Watcher voice recovery after three error barks, and a fresh camera capture.
 

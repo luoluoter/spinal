@@ -1,6 +1,6 @@
 # Device catalog
 
-Spinal calls each connected device or service an **organ**. Ask your assistant to list the devices it can reach, pick one below and check the result in person. The hardware results here apply to the builds tested. RC1 is a source preview.
+Spinal calls each connected device or service an **organ**. Ask your assistant to list the devices it can reach, pick one below and check the result in person. The hardware results here apply to the builds tested. The [0.1.0 downloads](./download) cover the framework and preview clients.
 
 ::: details Computer · Camera, microphone and speaker
 

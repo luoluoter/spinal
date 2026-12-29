@@ -191,19 +191,20 @@ const spinalMilestones = [
   },
   {
     id: 'delivery-paths',
-    state: 'development',
+    state: 'testing',
     work: [
       done('安装自检', 'Installer check'),
       done('独立恢复', 'Isolated restore'),
-      todo('公开源首装', 'Public installation'),
+      done('公开源首装', 'Public installation'),
+      done('同端口回退', 'Same-port rollback'),
       todo('换机重连', 'Host migration'),
     ],
     from: ['ota', 'mobile'],
     name: ['开箱与迁移', 'Setup & migration'],
     icon: 'M3 9 5 3h14l2 6 M3 9h5l1 3h6l1-3h5v5H3z M12 14v8M8 18l4 4 4-4',
     evidence: [
-      '无历史源码包已在临时环境接通 MCP 并核对虚拟屏。独立恢复已通过。公开源首次安装与换机重连待验收。',
-      'The history-free ZIP passed an isolated MCP and virtual display check. Isolated restore passed. Public installation and host migration are pending.',
+      '隔离的 Codex 会话已接通 MCP，核对虚拟屏和四个场景。升级失败后旧版可接回原端口。换机重连待验收。',
+      'An isolated Codex session verified the display and four scenes over MCP. The old service recovered its port after a failed upgrade. Device migration remains untested.',
     ],
     check: [
       '新用户能从公开源安装并取得首个真实回执。换机恢复后能认回原设备。',

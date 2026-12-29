@@ -4,7 +4,7 @@
 import { withBase } from 'vitepress'
 </script>
 
-**Spinal 0.1.0-rc.1 · Source preview** · [Release checks](../reference/roadmap-notes#release) · [Roadmap](../reference/roadmap)
+**Spinal 0.1.0** · [Download and update](./download) · [Release checks](../reference/roadmap-notes#release) · [Roadmap](../reference/roadmap)
 
 <a :href="withBase('/START.html')+'?lang=en'" target="_blank" rel="noopener">Simple scene ↗</a> · Tap **Love** to see a heart and a simulated receipt. You can also open `START.html` from the extracted source offline. No installation, account or hardware is required.
 
@@ -15,6 +15,8 @@ import { withBase } from 'vitepress'
 <span id="install-spinal-and-find-your-devices" aria-hidden="true"></span>
 
 ## Install Spinal and find your devices {#install-and-discover}
+
+If the installer reports missing example tools, it has kept your existing service running. The heart still works. [Verify and back up your profile before upgrading](./download).
 
 On macOS or Linux, open Codex or another AI tool that supports MCP and send it this prompt. On Windows, start with the offline demo.
 

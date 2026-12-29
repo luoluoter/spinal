@@ -33,6 +33,29 @@ def sha256(path):
     return sha.hexdigest()
 
 
+def release_info(build_tools, apk, download, baseline):
+    """Use a missing baseline only when creating a new distribution channel."""
+    url = urlsplit(download)
+    if url.scheme != "https" or not url.hostname or url.username is not None or url.fragment:
+        raise ValueError("The APK URL must be HTTPS without embedded credentials or a fragment.")
+    app, code, name = package(build_tools, apk)
+    signers = certificates(build_tools, apk)
+    if not signers:
+        raise ValueError("The candidate must have a verified signing certificate.")
+    old_code = None
+    if baseline is not None:
+        old_app, old_code, _ = package(build_tools, baseline)
+        if old_app != app or int(code) <= int(old_code):
+            raise ValueError("The candidate must keep the application ID and increase versionCode.")
+        if certificates(build_tools, baseline) != signers:
+            raise ValueError("The candidate APK does not match the baseline signing certificate.")
+    size = apk.stat().st_size
+    if not 1 <= size <= 256 * 1024 * 1024 or not 1 <= len(name) <= 48 or int(code) <= 0:
+        raise ValueError("The candidate is outside the supported size or version limits.")
+    return {"applicationId": app, "version": name, "versionCode": int(code),
+            "apk": download, "size": size, "sha256": sha256(apk)}, old_code
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-tools", required=True, type=Path)
@@ -41,22 +64,12 @@ def main():
     parser.add_argument("--url", required=True)
     parser.add_argument("--delta-dir", type=Path, help="Emit a patch from the previous version if it saves at least 20%")
     args = parser.parse_args()
-    url = urlsplit(args.url)
-    if url.scheme != "https" or not url.hostname or url.username is not None or url.fragment:
-        parser.error("The APK URL must be HTTPS without embedded credentials or a fragment.")
-    old_app, old_code, _ = package(args.build_tools, args.baseline)
-    app, code, name = package(args.build_tools, args.apk)
-    if old_app != app or int(code) <= int(old_code):
-        parser.error("The candidate must keep the application ID and increase versionCode.")
-    expected = certificates(args.build_tools, args.baseline)
-    if not expected or expected != certificates(args.build_tools, args.apk):
-        parser.error("The candidate APK does not match the baseline signing certificate.")
-    size = args.apk.stat().st_size
-    if not 1 <= size <= 256 * 1024 * 1024 or not 1 <= len(name) <= 48:
-        parser.error("The candidate is outside the supported size or version-name limits.")
-    release = {"applicationId": app, "version": name, "versionCode": int(code),
-               "apk": args.url, "size": size, "sha256": sha256(args.apk)}
-    if args.delta_dir and int(old_code) + 1 == int(code) and args.baseline.stat().st_size <= 256 * 1024 * 1024:
+    try:
+        release, old_code = release_info(args.build_tools, args.apk, args.url, args.baseline)
+    except ValueError as error:
+        parser.error(str(error))
+    code, size = release["versionCode"], release["size"]
+    if args.delta_dir and int(old_code) + 1 == code and args.baseline.stat().st_size <= 256 * 1024 * 1024:
         from apk_delta import create_delta
 
         name = f"body-{old_code}-{code}.bdp"

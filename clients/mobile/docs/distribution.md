@@ -26,7 +26,9 @@ python3 ../../spinal-cord/check_deployment_privacy.py "$SPINAL_PROFILE_DIR/hippo
 
 以上检查需将 `SPINAL_PROFILE_DIR` 指向自己的用户数据目录。没有部署数据的 CI 可用 `--generic` 代替海马体路径。检查会展开 APK，扫描编译出的代码和内嵌文件。
 
-`bodyPreview=true` 只用于本地验收。构建使用 Android 本机调试签名，忽略发布签名、中继配置和更新清单。正式发布时移除该属性，按下方步骤核对包名和签名，并解包检查是否残留个人路径、地址和密钥。
+本地只开 `bodyPreview=true` 时使用调试签名，不含发布签名、中继配置或更新地址。与公开预览包同名、签名不同，不能相互覆盖。需要保留已有草稿时，请使用另一台测试设备。
+
+[公开预览发布](../../../CONTRIBUTING.md#publishing-the-preview-clients)同时启用 `spinalUnsignedPreview`，由 CI 注入本站的 HTTPS 更新清单。发布机核对来源后用专用密钥签名。用户在「这台手机 → 应用更新」手动检查版本，下载同源 APK，由系统确认安装。试点 App 使用独立包名与签名，按下方步骤准备。
 
 ## EE05 本地签发与回归
 

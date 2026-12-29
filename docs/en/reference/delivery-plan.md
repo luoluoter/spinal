@@ -1,18 +1,21 @@
 # Release checks
 
-**Spinal 0.1.0-rc.1 is a source preview.** The clients, signed firmware and [board apps](../apps/) ship independently. Record the build you actually tested.
+**Spinal 0.1.0** includes [the framework and two client previews](../guide/download). The clients, signed firmware and [board apps](../apps/) ship independently. Record the build you actually tested.
 
 ## First run {#first-run}
 
 | Try this | What it checks |
 | --- | --- |
 | Open `START.html` offline. Disconnect Sticky in the complex scene and roll again. | The simulated EE05 still shows the result. |
-| Run `python3 spinal-cord/install.py --check` with internet access. | The temporary MCP service returned a 320 × 172 image in the local test. This check skips hardware discovery. |
+| Run `python3 spinal-cord/install.py --check` with internet access. | The temporary MCP service verifies the 320 × 172 image and all four virtual scenes without device discovery. |
+| Call the tools from a new assistant session. | A fresh Codex session returned verified images via MCP. This checks tool calls directly, without asking a model to interpret the prompt. |
+| Upgrade from a previous release candidate and simulate a failed start. | In isolation the old runtime recovered the same port, identity, sample registration and image. |
+| Open the [client previews](../guide/download). | The Mac package build probes the bundled MCP service. Android installation and updating still need a phone. |
 | Follow `examples/ee05_ink.md` and run `python3 examples/ee05_ink.py`. | Signature preflight passed. The ELF and firmware image both rendered `4c223b45` in the ESP32-S3 emulator. The physical screen still needs a check. |
 
 For a full [assistant setup](../guide/quickstart), start a new session and ask for a heart on the virtual display. Open the returned preview and check its MCP verification message.
 
-## RC1 hardware trials {#rc1-hardware}
+## Hardware trials {#rc1-hardware}
 
 These trials still need physical devices.
 
@@ -27,7 +30,7 @@ Pair the phone and computer with a one-time QR code. Share one of two sample pre
 
 ## Clients and boards {#current}
 
-Android `0.3.14+64` includes selective preference exchange. Local macOS builds use ad hoc signing. The Mac can sign and deploy EE05 drawings and export LCD147 source and unsigned ELF files. See [Version compatibility](./compatibility) for the EE05 pilot and RC builds.
+Android `0.3.14+64` includes selective preference exchange. The universal macOS DMG uses ad hoc signing and has no Apple notarization. The Mac can sign and deploy EE05 drawings and export LCD147 source and unsigned ELF files. See [Version compatibility](./compatibility) for the EE05 pilot and RC builds.
 
 ## Recovery {#异常与恢复}
 

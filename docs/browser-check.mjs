@@ -20,6 +20,8 @@ try {
     await page.route(/^https?:/, async route => {
       const url = new URL(route.request().url())
       const path = decodeURIComponent(url.pathname.slice(base.length))
+      // The movie is packaged later, when Pages receives the signed release.
+      if (url.origin === origin && path === 'downloads/Spinal-60s.mp4') return route.fulfill({ status: 204 })
       let file = resolve(dist, path.endsWith('/') || !path ? path + 'index.html' : path)
       if (!file.split(sep).pop().includes('.')) file += '.html'
       if (url.origin === origin && url.pathname.startsWith(base) && file.startsWith(dist + sep)) {
@@ -35,6 +37,20 @@ try {
     await page.goto(site)
     const demo = await page.locator('.launch a').getAttribute('href')
     assert.equal(demo, base + 'START.html?lang=' + lang)
+    const tag = process.env.SPINAL_RELEASE_TAG
+    if (tag) {
+      await page.locator('.release-links > button').click()
+      await page.locator('.release-links dialog[open]').waitFor()
+      await page.keyboard.press('Escape')
+      await page.locator('.release-links dialog[open]').waitFor({ state: 'detached' })
+      await page.locator('.release-links > a').click()
+      await page.locator('.downloads [data-file]').first().waitFor()
+      const downloads = await page.locator('.downloads [data-file]').evaluateAll(links => links.map(a => a.href))
+      assert.deepEqual(downloads, ['Spinal-Android-arm64.apk', 'Spinal-macOS-universal.dmg', 'Spinal-source.zip']
+        .map(file => process.env.SPINAL_INSTALL_SOURCE.replace(/\/$/, '') + '/releases/download/' + tag + '/' + file))
+    } else {
+      assert.equal(await page.locator('.release-links').count(), 0)
+    }
     await page.goto(site + 'guide/scenes')
     const content = page.frameLocator('.scene-guide iframe')
     const expectFit = async loc => {

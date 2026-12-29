@@ -4,7 +4,7 @@
 
 **“Read me the note on my desk.”** Your AI can use a camera to see the note and a speaker to read it aloud. Spinal connects those devices, microphones and displays to your AI assistant through MCP.
 
-**Spinal 0.1.0-rc.1 · Source preview** · [What’s included](CHANGELOG.md) · [Roadmap and evidence](docs/en/reference/roadmap-notes.md)
+**Spinal 0.1.0** · [Download and update](docs/en/guide/download.md) · [What’s included](CHANGELOG.md) · [Roadmap and evidence](docs/en/reference/roadmap-notes.md)
 
 ## Try it without hardware
 
@@ -72,7 +72,7 @@ See the [app catalog](apps/README.md) for more ideas and the [runtime reference]
 
 [Make a pixel cat for EE05](examples/ee05_ink.md). Turn the heart into a crescent and check the 800 × 480 preview. The example compiles a board app and verifies a temporary signature without writing to a device. A physical screen test is a separate step.
 
-RC1 includes [Android and macOS client source](clients/mobile/README.md) and [firmware projects](port/). Public installers, signed board updates and app catalogs have separate release schedules. Check the [compatibility matrix](docs/reference/compatibility.md) before connecting a board.
+Open **Releases → v0.1.0** for the Android arm64 APK, universal macOS DMG, source ZIP and checksums. These [preview clients](clients/mobile/README.md) ship separately from signed [board firmware](port/) and app catalogs. Check the [compatibility matrix](docs/reference/compatibility.md) before connecting a board.
 
 ## Development and maintenance
 

@@ -85,8 +85,7 @@ def open_mcp(client):
     return version["protocolVersion"], rpc
 
 
-def probe_mcp(client):
-    protocol, rpc = open_mcp(client)
+def list_mcp_tools(rpc):
     tools = {}
     params = {}
     while True:
@@ -97,6 +96,12 @@ def probe_mcp(client):
         if not cursor:
             break
         params = {"cursor": cursor}
+    return tools
+
+
+def probe_mcp(client):
+    protocol, rpc = open_mcp(client)
+    tools = list_mcp_tools(rpc)
 
     def call(name):
         result, _ = rpc("tools/call", {"name": name, "arguments": {}})

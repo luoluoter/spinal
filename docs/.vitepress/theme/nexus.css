@@ -239,6 +239,23 @@ html:has(.nexus, .roadmap) .VPNavBar {
   color: var(--ion);
   margin-top: 7px;
 }
+.release-links, .release-links > a, .release-links > button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 36px;
+}
+.release-links {margin-top:14px;column-gap:18px;font-size:13px;color:#b7c9de}
+.release-links b, .release-links svg, .release-links a:hover, .release-links button:hover {color:var(--ion)}
+.release-links svg {width:14px;height:14px}
+.release-links dialog {background:transparent;border:0;margin:auto;width:min(92vw,1280px);padding:48px 0 0;overflow:visible}
+.release-links dialog::backdrop {background:#010b16ed}
+.release-links video {display:block;width:100%;max-height:76svh;border-radius:12px}
+.release-links .close-reel {font-size:28px;color:white;position:absolute;right:0;top:0;width:46px;height:46px}
+@media(max-width:760px){
+  .release-links {justify-content:center;gap:0 14px;margin-top:6px;font-size:12px}
+}
 .intro textarea {
   margin-top: 38px;
   padding: 10px;

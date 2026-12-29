@@ -9,6 +9,15 @@ if (process.env.SPINAL_REQUIRE_INSTALL_SOURCE === '1' && !installSource) {
 }
 
 const base = process.env.DOCS_BASE || '/'
+const tag = process.env.SPINAL_RELEASE_TAG
+if (tag && (!/^v\d+\.\d+\.\d+$/.test(tag) || !installSource?.startsWith('https://github.com/'))) {
+  throw new Error('A release needs a public GitHub repository and a stable vX.Y.Z tag')
+}
+const release = tag ? {
+  tag,
+  page: installSource.replace(/\/$/, '') + '/releases/tag/' + tag,
+  assets: installSource.replace(/\/$/, '') + '/releases/download/' + tag + '/',
+} : null
 
 // Keep one offline demo in the repository, including when hosted under /<repo>/.
 function demoHTML() {
@@ -22,6 +31,7 @@ const zhTheme = {
   siteTitle: 'SPINAL / 脊髓',
   nav: [
     { text: '快速开始', link: '/guide/quickstart' },
+    { text: '下载', link: '/guide/download' },
     { text: '器官清单', link: '/guide/organs' },
     { text: '应用清单', link: '/apps/' },
     { text: '框架参考', items: [
@@ -34,6 +44,7 @@ const zhTheme = {
   sidebar: [
     { text: '使用脊髓', items: [
       { text: '快速开始', link: '/guide/quickstart' },
+      { text: '下载和更新', link: '/guide/download' },
       { text: '场景库', link: '/guide/scenes' },
       { text: '只用手机', link: '/guide/mobile' },
       { text: '器官清单', link: '/guide/organs' },
@@ -73,6 +84,7 @@ const enTheme = {
   siteTitle: 'Spinal',
   nav: [
     { text: 'Quick Start', link: '/en/guide/quickstart' },
+    { text: 'Download', link: '/en/guide/download' },
     { text: 'App Examples', link: '/en/apps/' },
     { text: 'Framework', items: [
       { text: 'Architecture', link: '/en/reference/architecture' },
@@ -84,6 +96,7 @@ const enTheme = {
   sidebar: [
     { text: 'Using Spinal', items: [
       { text: 'Quick Start', link: '/en/guide/quickstart' },
+      { text: 'Download & update', link: '/en/guide/download' },
       { text: 'Interactive examples', link: '/en/guide/scenes' },
       { text: 'Mobile App', link: '/en/guide/mobile' },
       { text: 'Hardware', link: '/en/guide/organs' },
@@ -149,6 +162,7 @@ export default defineConfig({
   },
   themeConfig: {
     installSource,
+    release,
     socialLinks: installSource?.startsWith('https://github.com/')
       ? [{ icon: 'github', link: installSource }]
       : [],
