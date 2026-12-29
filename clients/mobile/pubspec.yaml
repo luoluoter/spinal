@@ -1,7 +1,7 @@
 name: body_mobile
-description: Body nervous system mobile demo.
+description: Spinal neural map for Android and macOS.
 publish_to: none
-version: 0.3.11+61
+version: 0.3.14+64
 environment:
   sdk: ^3.6.0
 dependencies:

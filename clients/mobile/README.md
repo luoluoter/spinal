@@ -45,7 +45,7 @@ flutter pub get
 python3 tool/bundle_canvas.py
 flutter analyze
 flutter test
-flutter build macos --release --no-pub --build-name=0.3.13 --build-number=63
+flutter build macos --release --no-pub
 app=build/macos/Build/Products/Release/Spinal.app
 python3 -B tool/macos/bundle_runtime.py build/SpinalRuntime
 python3 -B tool/macos/bundle_runtime.py build/SpinalRuntime --embed "$app"

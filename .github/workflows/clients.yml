@@ -1,0 +1,94 @@
+name: Build Spinal clients
+on:
+  workflow_dispatch:
+  workflow_call:
+
+# No signing material, deployment settings or repository writes on the builders.
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.50.2'
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - name: Build a separate arm64 preview without a relay or an update feed
+        env:
+          ORG_GRADLE_PROJECT_bodyPreview: 'true'
+          ORG_GRADLE_PROJECT_spinalUnsignedPreview: 'true'
+        run: |
+          work=$(mktemp -d /tmp/spinal.XXXXXXXX)
+          git archive HEAD | tar -x -C "$work"
+          cd "$work/clients/mobile"
+          export PUB_CACHE="$work/pub-cache"
+          python3 tool/bundle_canvas.py
+          flutter pub get --enforce-lockfile
+          flutter build apk --release --target-platform android-arm64 --no-pub
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          python3 tool/pi/check_apk.py "$apk"
+          python3 ../../spinal-cord/check_deployment_privacy.py --generic --apk "$apk"
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          "$tools/aapt" dump badging "$apk" > "$work/package.txt"
+          grep -F "package: name='org.body.body_mobile.preview'" "$work/package.txt"
+          grep -E "^native-code: 'arm64-v8a'[[:space:]]*$" "$work/package.txt"
+          if "$tools/apksigner" verify "$apk"; then
+            echo 'An unsigned preview was expected' >&2
+            exit 1
+          fi
+          cp "$apk" "$GITHUB_WORKSPACE/Spinal-unsigned.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ github.sha }}
+          path: Spinal-unsigned.apk
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: clients/mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.11.24'
+          enable-cache: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - name: Build the desktop map and both offline MCP runtimes
+        run: |
+          python3 tool/bundle_canvas.py
+          flutter pub get --enforce-lockfile
+          flutter build macos --release --no-pub
+          app=build/macos/Build/Products/Release/Spinal.app
+          for arch in arm64 x86_64; do lipo "$app/Contents/MacOS/Spinal" -verify_arch "$arch"; done
+          python3 -B tool/macos/bundle_runtime.py build/SpinalRuntime
+          python3 -B tool/macos/bundle_runtime.py build/SpinalRuntime --embed "$app"
+          python3 -B tool/macos/probe_runtime.py "$app/Contents/Resources/SpinalRuntime"
+          uv run --script tool/macos/package.py "$app" build/Spinal.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ github.sha }}
+          path: clients/mobile/build/Spinal.dmg
+          if-no-files-found: error

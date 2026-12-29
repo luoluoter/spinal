@@ -9,6 +9,10 @@ plugins {
 // when an operator builds it in an environment set up for distribution.
 val bodyPreview = providers.gradleProperty("bodyPreview")
     .map { it.toBooleanStrict() }.orElse(false).get()
+// Build the public preview without loading any credentials on the CI runner.
+val unsignedPreview = providers.gradleProperty("spinalUnsignedPreview")
+    .map { it.toBooleanStrict() }.orElse(false).get()
+require(!unsignedPreview || bodyPreview) { "Only the standalone preview may be exported unsigned." }
 val releaseSigningVariables = listOf(
     "BODY_ANDROID_KEYSTORE",
     "BODY_ANDROID_STORE_PASSWORD",
@@ -100,7 +104,7 @@ android {
     buildTypes {
         release {
             val signingName = if (hasReleaseSigning) "distribution" else "debug"
-            signingConfig = signingConfigs.getByName(signingName)
+            signingConfig = if (unsignedPreview) null else signingConfigs.getByName(signingName)
         }
     }
 }
