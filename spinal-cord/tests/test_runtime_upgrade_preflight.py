@@ -273,19 +273,26 @@ class RuntimeUpgradePreflightTests(TestCase):
 
             def run_candidate(candidate, port, crash_after_ready=False):
                 args = [sys.executable, str(script), "--settings", str(profile), "--selection", str(selection),
-                        "--current-root", str(repository), "--no-device-workers", "--port", str(port),
-                        "--startup-timeout", "4"]
+                        "--current-root", str(repository), "--no-device-workers", "--port", str(port)]
                 if candidate is not None:
                     args.extend(("--candidate-root", str(repository), "--candidate-python", str(candidate)))
                 if candidate == good:
                     args.extend(("--trial-profile", str(trial_profile)))
-                with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                      text=True, cwd=repository) as launcher:
-                    try:
+                diagnostics = root / "supervisor.log"
+                with (diagnostics.open("w") as log,
+                      subprocess.Popen(args, stdout=subprocess.PIPE, stderr=log, text=True, cwd=repository) as launcher):
+                    def announcement(timeout):
                         with selectors.DefaultSelector() as ready:
                             ready.register(launcher.stdout, selectors.EVENT_READ)
-                            self.assertTrue(ready.select(timeout=20), "runtime launcher did not announce readiness")
-                        state, port_field = launcher.stdout.readline().strip().split()
+                            line = launcher.stdout.readline().strip() if ready.select(timeout) else ""
+                        if not line:
+                            self.fail("Missing supervisor status. " + diagnostics.read_text()[-2000:])
+                        return line
+
+                    try:
+                        # Exercise the real startup policy. The outer watchdog covers both
+                        # preflights (30 s each) and rollback, trial and recovery (10 s each).
+                        state, port_field = announcement(2 * 30 + 3 * 10).split()
                         live_port = int(port_field.removeprefix("port="))
                         with Client(base_url=f"http://127.0.0.1:{live_port}", timeout=2, trust_env=False) as client:
                             _, tools, devices, _, _ = probe_mcp(client)
@@ -303,10 +310,7 @@ class RuntimeUpgradePreflightTests(TestCase):
                             self.assertEqual(candidate_settings.parent.parent, active_settings.parent.parent)
                             self.assertNotEqual(candidate_settings, active_settings)
                             (root / "crash-now").touch()
-                            with selectors.DefaultSelector() as ready:
-                                ready.register(launcher.stdout, selectors.EVENT_READ)
-                                self.assertTrue(ready.select(timeout=15), "runtime did not recover after crash")
-                            self.assertEqual(launcher.stdout.readline().strip(), f"rolled_back port={live_port}")
+                            self.assertEqual(announcement(15), f"rolled_back port={live_port}")
                             self.assertEqual(candidate_settings.read_text(), "invalid-after-migration")
                             self.assertEqual(active_settings.read_text(), "{}")
                             with Client(base_url=f"http://127.0.0.1:{live_port}", timeout=2, trust_env=False) as client:
@@ -314,8 +318,11 @@ class RuntimeUpgradePreflightTests(TestCase):
                             state = "rolled_back"
                         return state, live_port
                     finally:
-                        launcher.terminate()
-                        self.assertEqual(launcher.wait(timeout=12), 0)
+                        if launcher.poll() is None:
+                            launcher.terminate()
+                        code = launcher.wait(timeout=12)
+                        if sys.exc_info()[0] is None:
+                            self.assertEqual(code, 0, diagnostics.read_text()[-2000:])
 
             state, port = run_candidate(good, 0)
             self.assertEqual(state, "activated")
