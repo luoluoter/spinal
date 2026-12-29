@@ -34,6 +34,7 @@ const zhTheme = {
   sidebar: [
     { text: '使用脊髓', items: [
       { text: '快速开始', link: '/guide/quickstart' },
+      { text: '场景库', link: '/guide/scenes' },
       { text: '只用手机', link: '/guide/mobile' },
       { text: '器官清单', link: '/guide/organs' },
       { text: '应用清单', link: '/apps/' },
@@ -83,6 +84,7 @@ const enTheme = {
   sidebar: [
     { text: 'Using Spinal', items: [
       { text: 'Quick Start', link: '/en/guide/quickstart' },
+      { text: 'Interactive examples', link: '/en/guide/scenes' },
       { text: 'Mobile App', link: '/en/guide/mobile' },
       { text: 'Hardware', link: '/en/guide/organs' },
       { text: 'App Examples', link: '/en/apps/' },

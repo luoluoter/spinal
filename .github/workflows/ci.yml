@@ -6,6 +6,7 @@ on:
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
@@ -56,7 +57,9 @@ jobs:
       - run: make privacy
       - run: python3 port/sensecap_watcher/make_watcher_bark.py --check
       - id: boards
-        run: echo "matrix=$(python3 tools/board_matrix.py)" >> "$GITHUB_OUTPUT"
+        run: |
+          matrix=$(python3 tools/board_matrix.py)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   firmware:
     needs: source
@@ -86,6 +89,7 @@ jobs:
           npm ci
           node --test .vitepress/theme/roadmap.test.mjs
           npm run build:public
+          npm run test:browser
           grep -Fq '/demo/START.html?lang=zh' .vitepress/dist/index.html
           grep -Fq '/demo/START.html?lang=en' .vitepress/dist/en/index.html
           grep -Fq "$SPINAL_INSTALL_SOURCE" .vitepress/dist/START.html

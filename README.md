@@ -10,6 +10,8 @@
 
 Open the website in **About** on GitHub and choose **Try the demo**. To play offline, use **Code → Download ZIP**, extract the files and double-click **START.html**. Tap **Love** in the simple scene. Look for heart-shaped eyes and a simulated receipt below the cat. All you need is a browser.
 
+Open **[Examples](docs/en/guide/scenes.md)** to read a note, display a schedule, tilt a pixel pet or update a price tag. The browser uses sample data. Select **Copy scene prompt** to replay that step through your assistant's local MCP connection.
+
 Switch to **Complex**, select **LCD147** and tap **Shake to roll**. EE05 shows the number and Sticky chimes that many times. Tap **Sticky** to disconnect it, then roll again. Only the screen responds. Use ⇄ to switch EE05 between direct USB and a Wi-Fi relay. The browser simulates all devices and plays the chime.
 
 ![Simulated LCD147 roll of five routed through Spinal to EE05 over Wi-Fi and the Sticky buzzer over USB](docs/assets/first-signal-en.png)

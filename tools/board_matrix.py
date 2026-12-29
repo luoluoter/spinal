@@ -24,10 +24,15 @@ def matrix():
                 or not re.fullmatch(r"\d+\.\d+\.\d+", item["idf"])):
             raise ValueError(f"Invalid board manifest entry {item}")
         versions[item["name"]] = (port / "version.txt").read_text().strip()
-    docs = (root / "docs/reference/compatibility.md").read_text()
-    for name, version in versions.items():
-        if f"| {name} | {version} |" not in docs:
-            raise ValueError(f"Update docs/reference/compatibility.md for {name} {version}")
+    versions["macOS"] = versions["安卓客户端"]
+    for path, labels in (("docs/reference/compatibility.md", {}),
+                         ("docs/en/reference/compatibility.md",
+                          {"安卓客户端": "Android", "Spinal 设备协议": "Device protocol"})):
+        docs = (root / path).read_text()
+        for name, version in versions.items():
+            label = labels.get(name, name)
+            if f"| {label} | {version} |" not in docs:
+                raise ValueError(f"Update {path} for {label} {version}")
     return {"include": boards}
 
 

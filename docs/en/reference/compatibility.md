@@ -6,7 +6,8 @@ Start with the board model and the build it reports. These versions describe the
 | --- | --- | --- |
 | Device protocol | 1.0.0 | C and Python protocol versions and the device handshake |
 | Python SDK | 0.1.0 | Tested with Python 3.12. MCP needs extra dependencies |
-| Android | 0.3.11+61 | Package name, signing identity and increasing build number |
+| Android | 0.3.14+64 | Separate arm64 preview. Match package name, signing identity and increasing build number |
+| macOS | 0.3.14+64 | macOS 12+, Apple silicon and Intel. Ad hoc signature, no notarization |
 | Watcher | 0.3.0 | Standard and standalone voice builds have different capabilities |
 | LCD147 | 0.2.1 | Board, app slot and build digest |
 | EE05 | 0.5.36-rc1 | Four ELF slots and owner binding. Match the pilot build separately |

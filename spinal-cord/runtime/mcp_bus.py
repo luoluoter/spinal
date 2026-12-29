@@ -2361,6 +2361,9 @@ def create_app(registry, port, *, enable_mcp=True, history=None, configure_app=N
 
     from virtual_panel import mount_demo
     mount_demo(app, expose, port, enable_mcp)
+    if enable_mcp:
+        from virtual_lab import mount_lab
+        mount_lab(app, mcp_read_only, port, match_price_list)
 
     app.add_route("/camera/", camera_apps_page)
     app.add_route("/camera/{role}", camera_apps_action, methods=["POST"])

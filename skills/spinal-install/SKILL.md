@@ -13,6 +13,10 @@ description: 为用户当前的 AI harness 安装或升级脊髓 Skill，启动�
 - 在当前 Agent 中登记 `skills/` 下的相关目录。支持目录链接时链接到原目录，保留源码和运行时路径供升级。Codex 可用 `codex mcp list` 和 `codex mcp get spinal` 核对登记。当前会话还没加载新工具时再请用户重开会话。
 - 在实际 Agent 会话中先调用 `hippocampus_status` 核对身份、端口与 MCP 状态，再调用 `list_organs`、`list_capabilities`。用户要扫描时用 `scan_nervous_system`，区分已连接、待接入和已验证。根据本次 `topology.hosts`、`topology.links` 和 `agents` 画图，主机用 `gateway_label`，链路用 `protocol` 和 `state` 标注。设备为空时可调用 `first_signal` 并展示返回的本地预览链接，明确这是虚拟屏。权限不足时说明具体工具与用途，不把安装器回执当作 Agent 会话验收。
 
+### 无硬件体验
+
+在新会话核对机体后可调用 `virtual_scene(scene="note", step=0, lang="zh")`，把返回的本机链接交给用户。可切换至 `agenda`、`pet` 和 `price`，每个场景三步。相机、日程、商品和倾角均为固定示例。浏览器只在用户点朗读且有本地语音时读出字幕。演示工具、画稿格式和接入真机所需能力见[场景库](../../docs/guide/scenes.md)。
+
 ### 海马体与换机
 
 Mac 可双击 `spinal-cord/restore.command`，选择自己的加密包并在本机输入口令。恢复完成后 Finder 会选中独立的机体副本，保留恢复路径供核对，切换前先确认目标。

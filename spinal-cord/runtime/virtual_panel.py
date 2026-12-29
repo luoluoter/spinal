@@ -12,11 +12,11 @@ PAGE = Path(__file__).resolve().parents[2] / "START.html"
 SIZE = (320, 172)
 
 
-@lru_cache(maxsize=1)
-def artwork():
-    # The offline page and the installed MCP render the same pixel grid.
+@lru_cache(maxsize=2)
+def artwork(name="pixels"):
+    # The offline page and the installed MCP use the same fixtures.
     page = PAGE.read_text(encoding="utf-8")
-    return json.loads(page.split('<script id="pixels" type="application/json">', 1)[1].split("</script>", 1)[0])
+    return json.loads(page.split(f'<script id="{name}" type="application/json">', 1)[1].split("</script>", 1)[0])
 
 
 @lru_cache(maxsize=3)
@@ -33,11 +33,15 @@ def frame(mood):
                     if symbol != " ":
                         x, y = (left + i) * 8, 2 + (top + j) * 8
                         draw.rectangle((x, y, x + 7, y + 7), fill=spec["colors"][symbol])
+    return checked_png(panel)
+
+
+def checked_png(panel):
     buf = BytesIO()
     panel.save(buf, "PNG")
     data = buf.getvalue()
     with Image.open(BytesIO(data)) as check:
-        if check.size != SIZE or check.tobytes() != panel.tobytes():
+        if check.size != panel.size or check.tobytes() != panel.tobytes():
             raise RuntimeError("Virtual screen readback mismatch")
     return data
 

@@ -118,6 +118,13 @@ def verify_mcp(profile, port):
     require(png.startswith(b"\x89PNG\r\n\x1a\n") and sha256(png).hexdigest() == result["sha256"]
             and int.from_bytes(png[16:20], "big") == result["width"] == 320
             and int.from_bytes(png[20:24], "big") == result["height"] == 172, "Image mismatch")
+    for name in ("note", "agenda", "pet", "price"):
+        scene = call("virtual_scene", scene=name, step=1)
+        require(scene["verified"] and scene["simulated"] and scene["images"], "Invalid scene")
+        for channel, receipt in scene["images"].items():
+            image, _ = request("GET", f"/first-signal/scenes/{name}/1/{channel}.png")
+            require(sha256(image).hexdigest() == receipt["sha256"], "Invalid preview")
+    require(not call("list_organs")["devices"], "Preview changed the inventory")
     request("DELETE", "/mcp")
     return len(projects["official"])
 

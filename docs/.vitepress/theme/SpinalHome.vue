@@ -220,7 +220,7 @@ async function copyPrompt() {
           >{{ tr('克苏鲁', 'Abyss') }}
         </button>
       </div>
-      <a :href="link('/apps/price-tag-scene')">{{ tr('观看联动演示', 'See a workflow') }} <span>↗</span></a>
+      <a :href="link('/guide/scenes')">{{ tr('玩四个场景', 'Explore four examples') }} <span>↗</span></a>
     </footer>
   </main>
 </template>

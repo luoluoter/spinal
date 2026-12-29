@@ -2,6 +2,7 @@
 import argparse
 import os
 from decimal import Decimal, InvalidOperation
+from functools import partial
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -38,19 +39,25 @@ def normalize_price(price: str) -> str:
     return f"{abs(amount) if amount.is_zero() else amount:.2f}"
 
 
-def render(name: str, price: str, font_path: str | None = None, screen: str = "ee05") -> Image.Image:
+def render(name: str, price: str, font_path: str | None = None, screen: str = "ee05", *,
+           sample_font=False) -> Image.Image:
     amount = normalize_price(price)
     name = name.strip()
     if not name or not name.isprintable():
         raise ValueError("请输入单行商品名称")
-    font_path = configured_font(font_path)
+    # The virtual scene has fixed Latin fixtures and must work on a bare host.
+    if sample_font:
+        font = ImageFont.load_default
+    else:
+        font_path = configured_font(font_path)
+        font = partial(ImageFont.truetype, font_path)
     image = Image.new("RGB", (800, 480), "white")
     draw = ImageDraw.Draw(image)
-    title_font = ImageFont.truetype(font_path, 58)
+    title_font = font(58)
     if draw.textlength(name, font=title_font) > 680:
         raise ValueError("商品名称超出标签宽度")
-    price_label = f"¥{amount}"
-    price_font = ImageFont.truetype(font_path, 100)
+    price_label = f"CNY {amount}" if sample_font else f"¥{amount}"
+    price_font = font(100)
     draw.rectangle((8, 8, 791, 471), outline="black", width=6)
     draw.text((400, 120), name, fill="black", font=title_font, anchor="mm")
     draw.line((60, 196, 740, 196), fill="black", width=3)

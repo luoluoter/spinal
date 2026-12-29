@@ -27,7 +27,7 @@ Pair the phone and computer with a one-time QR code. Share one of two sample pre
 
 ## Clients and boards {#current}
 
-Android `0.3.11+61` includes selective preference exchange. Local macOS builds use ad hoc signing. The Mac can sign and deploy EE05 drawings and export LCD147 source and unsigned ELF files. See [Version compatibility](./compatibility) for the EE05 pilot and RC builds.
+Android `0.3.14+64` includes selective preference exchange. Local macOS builds use ad hoc signing. The Mac can sign and deploy EE05 drawings and export LCD147 source and unsigned ELF files. See [Version compatibility](./compatibility) for the EE05 pilot and RC builds.
 
 ## Recovery {#异常与恢复}
 

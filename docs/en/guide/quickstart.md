@@ -10,6 +10,8 @@ import { withBase } from 'vitepress'
 
 <a :href="withBase('/START.html')+'?lang=en&amp;scene=complex'" target="_blank" rel="noopener">Complex scene ↗</a> · Select LCD147 and roll a die. EE05 shows the number and Sticky chimes that many times. Disconnect Sticky and roll again. Only the screen responds. Try XIAO Cam or Watcher, or use ⇄ to switch EE05 between USB and a Wi-Fi relay. The browser simulates all devices. Your camera and microphone stay off.
 
+**[Explore four examples →](./scenes)** Read a note, display your day, tilt a pixel pet or update a price tag. Copy any step to your assistant.
+
 <span id="install-spinal-and-find-your-devices" aria-hidden="true"></span>
 
 ## Install Spinal and find your devices {#install-and-discover}

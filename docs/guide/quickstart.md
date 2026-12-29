@@ -11,6 +11,8 @@ import Routes from '../.vitepress/theme/Routes.vue'
 
 <a :href="withBase('/START.html')+'?lang=zh&amp;scene=complex'" target="_blank" rel="noopener">复杂场景 ↗</a>　选 LCD147 掷骰子，EE05 显示点数，Sticky 响对应次数。点 Sticky 断开连线，再掷一次，只有屏幕响应。还可以换 XIAO Cam 拍猫照或 Watcher 说晚安，点 ⇄ 切换 USB 直连和无线神经节。器官由浏览器模拟，摄像头和麦克风保持关闭。
 
+**[打开场景库 →](./scenes)**　读便签、显示日程、用倾角逗小猫、换商品更新价签。选好步骤后，把场景指令复制给助手。
+
 <Routes start />
 
 <span id="安装并查看设备" aria-hidden="true"></span>

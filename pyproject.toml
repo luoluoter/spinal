@@ -7,7 +7,7 @@ name = "body-sdk"
 version = "0.1.0"
 description = "body — agent↔人物理通道的 sdk(神经客户端/渲染/标准错误屏)"
 requires-python = ">=3.9"
-dependencies = ["Pillow", "numpy", "pyserial", "websocket-client"]
+dependencies = ["Pillow>=10.1", "numpy", "pyserial", "websocket-client"]
 
 [project.optional-dependencies]
 service = ["starlette", "uvicorn", "jsonschema>=4", "qrcode>=7", "cryptography>=43"]

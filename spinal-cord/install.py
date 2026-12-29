@@ -59,7 +59,7 @@ def prepare(cache):
     return python
 
 
-def verify(port, expected):
+def verify(port, expected, *, check_scenes=False):
     import httpx
     from check_upgrade import open_mcp
 
@@ -75,7 +75,7 @@ def verify(port, expected):
         profile = call("hippocampus_status")
         if profile.get("profile_id") != expected or profile.get("port") != port or not profile.get("mcp_enabled"):
             return None
-        call("list_organs")
+        inventory = call("list_organs")
         call("list_capabilities")
         result = call("first_signal", mood="love")
         if (result.get("verified") is not True or result.get("simulated") is not True
@@ -87,6 +87,20 @@ def verify(port, expected):
         image.raise_for_status()
         if result.get("sha256") != sha256(image.content).hexdigest():
             raise ValueError("虚拟屏与 MCP 回执不一致")
+        if check_scenes:
+            for scene in ("note", "agenda", "pet", "price"):
+                preview = call("virtual_scene", scene=scene, step=1)
+                channels = {"note": {"camera"}, "price": {"camera", "display"}}.get(scene, {"display"})
+                if (preview.get("simulated") is not True or preview.get("verified") is not True
+                        or set(preview.get("images", {})) != channels):
+                    raise ValueError(f"场景回执不完整 {scene}")
+                for channel in channels:
+                    png = client.get(f"/first-signal/scenes/{scene}/1/{channel}.png")
+                    png.raise_for_status()
+                    if preview["images"][channel]["sha256"] != sha256(png.content).hexdigest():
+                        raise ValueError(f"场景画面与 MCP 回执不一致 {scene}")
+            if call("list_organs") != inventory:
+                raise ValueError("虚拟演示改变了设备清单")
         return result["url"]
 
 
@@ -157,7 +171,7 @@ def run(args):
                     if process.poll() is not None:
                         raise ValueError("服务启动失败，请检查依赖和用户目录。")
                     try:
-                        url = verify(port, expected)
+                        url = verify(port, expected, check_scenes=args.check)
                         break
                     except httpx.TransportError:
                         time.sleep(.1)
@@ -174,7 +188,7 @@ def run(args):
                         process.kill()
                         process.wait()
     if args.check:
-        print("通过。临时海马体、MCP 连接和 320 × 172 虚拟屏均验证成功。测试服务已停止。")
+        print("通过。已核对临时海马体、MCP、320 × 172 虚拟屏和四个示例场景。测试服务已停止。")
         return
     endpoint = f"http://127.0.0.1:{port}/mcp"
     print("已连接脊髓 MCP", endpoint)
